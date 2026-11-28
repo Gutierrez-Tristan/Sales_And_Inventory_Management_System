@@ -43,7 +43,14 @@ namespace SAIMS
                 txtUsername.Focus();
             }
         }
-
+        // Called after logout so the next person starts with a clean form
+        public void ResetForm()
+        {
+            txtUsername.Clear();
+            txtPassword.Clear();
+            txtPassword.PasswordChar = '•';     // hide the password again
+            ActiveControl = txtUsername;        // cursor goes to the username box
+        }
         private void Form1_Load(object sender, EventArgs e)
         {
             txtPassword.PasswordChar = '•';
@@ -52,6 +59,11 @@ namespace SAIMS
         private void frmLogin_FormClosed(object sender, FormClosedEventArgs e)
         {
             Application.Exit();
+        }
+
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.PasswordChar = chkShowPassword.Checked ? '\0' : '•';
         }
     }
 }
