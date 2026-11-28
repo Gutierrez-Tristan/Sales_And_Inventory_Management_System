@@ -64,12 +64,15 @@ namespace SAIMS.UI
         private Label Lbl(string name) => (Label)Controls.Find(name, true)[0];
 
         // =============== RESTOCK BUTTON ===============
+        // Opens Product Management showing only the products that need restocking
         private void btnRestock_Click(object? sender, EventArgs e)
         {
-            frmProductManagement productManagement = new frmProductManagement();
+            frmProductManagement productManagement = new frmProductManagement(lowStockOnly: true);
             productManagement.Show();
             this.Hide();
         }
+
+        // =============== NAVIGATION ===============
         private void btnSuppliers_Click(object sender, EventArgs e)
         {
             frmSuppliers supplierModule = new frmSuppliers();

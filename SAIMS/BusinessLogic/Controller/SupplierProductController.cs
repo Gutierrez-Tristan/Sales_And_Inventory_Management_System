@@ -28,8 +28,15 @@ namespace SAIMS.BusinessLogic
             if (p.UnitPrice <= 0) return "Unit cost must be greater than 0.";
             if (p.Stock < 0) return "Supplier stock cannot be negative.";
 
+            // same supplier, same name
             if (_repo.Exists(p.SupplierID, p.ItemName, p.SupplierProductID))
                 return "This supplier already has an item with that name.";
+
+            // another supplier, same name: two identical names cannot be told apart at the POS
+            string? owner = _repo.FindSupplierWithItem(p.ItemName, p.SupplierProductID);
+            if (owner != null)
+                return $"An item named \"{p.ItemName}\" already exists (supplier: {owner}). " +
+                       "Use a different name, for example add the brand or model.";
 
             // only after every check passed, so a failed save never creates a category
             p.CategoryID = _repo.GetOrCreateCategory(p.CategoryName);

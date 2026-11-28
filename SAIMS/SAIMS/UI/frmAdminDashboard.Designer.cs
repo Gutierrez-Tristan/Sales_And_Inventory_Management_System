@@ -355,7 +355,7 @@
             lblInventoryValue.AutoSize = true;
             lblInventoryValue.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblInventoryValue.ForeColor = Color.White;
-            lblInventoryValue.Location = new Point(64, 62);
+            lblInventoryValue.Location = new Point(47, 61);
             lblInventoryValue.Name = "lblInventoryValue";
             lblInventoryValue.Size = new Size(19, 21);
             lblInventoryValue.TabIndex = 2;

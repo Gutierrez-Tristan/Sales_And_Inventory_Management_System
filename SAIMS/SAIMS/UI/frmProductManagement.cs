@@ -17,6 +17,7 @@ namespace SAIMS.UI
         private SupplierProductModel? _supplierItem;   // chosen supplier item
         private ProductModel? _restocking;             // product being restocked
         private bool _loading = false;                 // stops search from reloading while we clear it
+        private bool _lowStockOnly = false;            // true when opened from the dashboard's Restock button
 
         public frmProductManagement()
         {
@@ -75,6 +76,13 @@ namespace SAIMS.UI
             txtRsQty.KeyPress += DigitsOnly;
         }
 
+        // Opened from the dashboard: show only the products that need restocking
+        public frmProductManagement(bool lowStockOnly) : this()
+        {
+            _lowStockOnly = lowStockOnly;
+            ShowStore();
+        }
+
         // =============== PANEL POSITION ===============
         // Centers each popup panel inside its own parent container
         private void CenterPanels()
@@ -113,8 +121,11 @@ namespace SAIMS.UI
                 FillWeight = 70
             });
 
-            dgvMain.DataSource = new BindingList<ProductModel>(
-                _productController.GetAll(txtSearch.Text));
+            IEnumerable<ProductModel> products = _productController.GetAll(txtSearch.Text);
+            if (_lowStockOnly)
+                products = products.Where(p => p.Stock <= p.ReorderLevel);   // at or below the reorder level
+
+            dgvMain.DataSource = new BindingList<ProductModel>(products.ToList());
         }
 
         // =============== GRID: SUPPLIERS ===============
@@ -316,6 +327,24 @@ namespace SAIMS.UI
                 return;
             }
 
+            // The supplier cannot sell more than it has. Offer to go and raise the supplier's stock.
+            if (qty > _restocking.SupplierStock)
+            {
+                var ask = MessageBox.Show(
+                    $"The supplier only has {_restocking.SupplierStock} in stock.\n\n" +
+                    "Open Supplier's Products to add supplier stock?",
+                    "Not enough supplier stock", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (ask == DialogResult.Yes)
+                {
+                    var supplierProduct = new frmSupplierProduct();
+                    supplierProduct.FocusItem(_restocking);
+                    supplierProduct.Show();
+                    Hide();
+                }
+                return;
+            }
+
             string? error = _productController.Restock(_restocking.ProductID, qty, numRsCost.Value);
             if (error != null)
             {
@@ -343,6 +372,7 @@ namespace SAIMS.UI
 
         private void btnRefresh_Click(object? sender, EventArgs e)
         {
+            _lowStockOnly = false;      // Refresh goes back to the full product list
             ClearSearch();
             ResetSelection();
             ShowStore();

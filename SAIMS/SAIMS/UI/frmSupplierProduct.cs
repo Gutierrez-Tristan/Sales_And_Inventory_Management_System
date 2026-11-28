@@ -57,6 +57,33 @@ namespace SAIMS.UI
             txtStock.KeyPress += txtStock_KeyPress;
         }
 
+        // Used by Product Management: open this form with a supplier item already chosen,
+        // so the admin can raise the supplier's stock right away.
+        public void FocusItem(ProductModel p)
+        {
+            _supplier = new SupplierModel { SupplierID = p.SupplierID, Name = p.SupplierName };
+            txtSupplier.Text = p.SupplierName;
+            txtPanelSupplier.Text = p.SupplierName;
+            SetItemPanelEnabled(true);
+
+            ClearSearch();
+            ShowProducts();
+
+            ChooseProduct(new SupplierProductModel
+            {
+                SupplierProductID = p.SupplierProductID,
+                SupplierID = p.SupplierID,
+                ItemName = p.ItemName,
+                CategoryID = p.CategoryID,
+                CategoryName = p.CategoryName,
+                UnitPrice = p.SupplierUnitPrice,
+                Stock = p.SupplierStock
+            });
+
+            ActiveControl = txtStock;       // type the new supplier stock
+            txtStock.SelectAll();
+        }
+
         // =============== SELECT SUPPLIER ===============
         private void btnSelectSupplier_Click(object? sender, EventArgs e)
         {

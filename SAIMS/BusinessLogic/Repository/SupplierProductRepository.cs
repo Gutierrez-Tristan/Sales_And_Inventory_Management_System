@@ -23,6 +23,22 @@ namespace SAIMS.BusinessLogic.Repository
                 });
             return list;
         }
+        // Returns the supplier's name if another item already uses this name, otherwise null
+        public string? FindSupplierWithItem(string itemName, int excludeId)
+        {
+            const string sql = @"
+        SELECT TOP 1 s.Name
+        FROM tblSupplierProduct sp
+        JOIN tblSuppliers s ON s.SupplierID = sp.SupplierID
+        WHERE sp.ItemName = @name AND sp.SupplierProductID <> @id";
+
+            using var conn = new SqlConnection(ConnStr);
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@name", itemName.Trim());
+            cmd.Parameters.AddWithValue("@id", excludeId);
+            conn.Open();
+            return cmd.ExecuteScalar() as string;
+        }
         // Finds a category by name, or creates it. Name matching ignores upper/lower case.
         public int GetOrCreateCategory(string name)
         {
