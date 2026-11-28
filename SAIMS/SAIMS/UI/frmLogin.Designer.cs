@@ -38,6 +38,7 @@
             label1 = new Label();
             txtPassword = new TextBox();
             txtUsername = new TextBox();
+            chkShowPassword = new CheckBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBoxLogo).BeginInit();
             panel2.SuspendLayout();
@@ -80,6 +81,7 @@
             // panel2
             // 
             panel2.BackColor = Color.NavajoWhite;
+            panel2.Controls.Add(chkShowPassword);
             panel2.Controls.Add(btnLogin);
             panel2.Controls.Add(label3);
             panel2.Controls.Add(label2);
@@ -155,6 +157,17 @@
             txtUsername.Size = new Size(400, 35);
             txtUsername.TabIndex = 0;
             // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Location = new Point(624, 473);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(99, 17);
+            chkShowPassword.TabIndex = 6;
+            chkShowPassword.Text = "Show Password?";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
+            // 
             // frmLogin
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -196,5 +209,6 @@
         private Label label5;
         private LinkLabel linkLabel1;
         private PictureBox pictureBoxLogo;
+        private CheckBox chkShowPassword;
     }
 }
