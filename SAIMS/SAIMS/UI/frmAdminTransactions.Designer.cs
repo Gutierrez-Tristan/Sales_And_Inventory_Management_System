@@ -406,7 +406,6 @@
             Controls.Add(label10);
             Controls.Add(panel2);
             Name = "frmAdminTransactions";
-            Text = "frmAdminTransactions";
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

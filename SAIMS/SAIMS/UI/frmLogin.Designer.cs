@@ -32,13 +32,13 @@
             pictureBoxLogo = new PictureBox();
             label5 = new Label();
             panel2 = new Panel();
+            chkShowPassword = new CheckBox();
             btnLogin = new Button();
             label3 = new Label();
             label2 = new Label();
             label1 = new Label();
             txtPassword = new TextBox();
             txtUsername = new TextBox();
-            chkShowPassword = new CheckBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBoxLogo).BeginInit();
             panel2.SuspendLayout();
@@ -94,6 +94,17 @@
             panel2.Name = "panel2";
             panel2.Size = new Size(1040, 736);
             panel2.TabIndex = 1;
+            // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Location = new Point(624, 473);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(99, 17);
+            chkShowPassword.TabIndex = 6;
+            chkShowPassword.Text = "Show Password?";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // btnLogin
             // 
@@ -157,17 +168,6 @@
             txtUsername.Size = new Size(400, 35);
             txtUsername.TabIndex = 0;
             // 
-            // chkShowPassword
-            // 
-            chkShowPassword.AutoSize = true;
-            chkShowPassword.Location = new Point(624, 473);
-            chkShowPassword.Name = "chkShowPassword";
-            chkShowPassword.Size = new Size(99, 17);
-            chkShowPassword.TabIndex = 6;
-            chkShowPassword.Text = "Show Password?";
-            chkShowPassword.UseVisualStyleBackColor = true;
-            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
-            // 
             // frmLogin
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -180,7 +180,6 @@
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "frmLogin";
-            Text = "Login";
             FormClosed += frmLogin_FormClosed;
             Load += Form1_Load;
             panel1.ResumeLayout(false);

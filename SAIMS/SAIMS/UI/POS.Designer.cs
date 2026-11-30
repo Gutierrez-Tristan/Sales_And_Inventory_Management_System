@@ -548,7 +548,6 @@
             Controls.Add(cboUnit);
             Margin = new Padding(3, 2, 3, 2);
             Name = "POS";
-            Text = "POS";
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
