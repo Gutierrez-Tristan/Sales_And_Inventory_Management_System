@@ -24,8 +24,6 @@ namespace SAIMS.BusinessLogic
             if (s.Email == "") return "Email is required.";
             if (!IsValidEmail(s.Email)) return "Email format is invalid.";
             if (s.Phone == "") return "Phone is required.";
-            if (!Regex.IsMatch(s.Phone, @"^[0-9+\-\s]{7,15}$"))
-                return "Phone must be 7 to 15 digits.";
             if (s.Address == "") return "Address is required.";
 
             try

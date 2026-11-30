@@ -49,7 +49,6 @@
             btnCancel = new Button();
             btnSave = new Button();
             txtAddress = new TextBox();
-            txtPhone = new TextBox();
             txtEmail = new TextBox();
             txtName = new TextBox();
             label7 = new Label();
@@ -60,6 +59,7 @@
             panel1 = new Panel();
             lblActiveCount = new Label();
             label3 = new Label();
+            txtPhone = new MaskedTextBox();
             panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvSuppliers).BeginInit();
@@ -255,11 +255,11 @@
             // panel3
             // 
             panel3.BackColor = Color.White;
+            panel3.Controls.Add(txtPhone);
             panel3.Controls.Add(chkActive);
             panel3.Controls.Add(btnCancel);
             panel3.Controls.Add(btnSave);
             panel3.Controls.Add(txtAddress);
-            panel3.Controls.Add(txtPhone);
             panel3.Controls.Add(txtEmail);
             panel3.Controls.Add(txtName);
             panel3.Controls.Add(label7);
@@ -314,13 +314,6 @@
             txtAddress.Name = "txtAddress";
             txtAddress.Size = new Size(154, 39);
             txtAddress.TabIndex = 8;
-            // 
-            // txtPhone
-            // 
-            txtPhone.Location = new Point(92, 165);
-            txtPhone.Name = "txtPhone";
-            txtPhone.Size = new Size(154, 23);
-            txtPhone.TabIndex = 7;
             // 
             // txtEmail
             // 
@@ -417,6 +410,14 @@
             label3.TabIndex = 0;
             label3.Text = "Active Suppliers";
             // 
+            // txtPhone
+            // 
+            txtPhone.Location = new Point(92, 163);
+            txtPhone.Mask = "(+63) 000-000-0000";
+            txtPhone.Name = "txtPhone";
+            txtPhone.Size = new Size(154, 23);
+            txtPhone.TabIndex = 12;
+            // 
             // frmSuppliers
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -464,7 +465,6 @@
         private Panel pnlSupplierForm;
         private Panel panel3;
         private Label lblFormTitle;
-        private TextBox txtPhone;
         private TextBox txtEmail;
         private TextBox txtName;
         private Label label7;
@@ -480,5 +480,6 @@
         private Panel panel1;
         private Label label3;
         private Label lblActiveCount;
+        private MaskedTextBox txtPhone;
     }
 }
