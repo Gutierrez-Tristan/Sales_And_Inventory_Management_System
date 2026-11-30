@@ -10,6 +10,7 @@ namespace SAIMS.UI
         public frmAdminDashboard()
         {
             InitializeComponent();
+            SessionHelper.RequireRole(this, "Admin");
 
             LoadDashboard();
 
@@ -22,12 +23,14 @@ namespace SAIMS.UI
         {
             try
             {
-                // ----- cards -----
+                // ----- cards (a card you deleted in the Designer is simply skipped) -----
                 var summary = _controller.GetSummary();
-                lblSuppliersCount.Text = summary.ActiveSuppliers.ToString();
-                lblProductsCount.Text = summary.ProductsInStore.ToString();
-                lblLowStockCount.Text = summary.LowStockCount.ToString();
-                lblInventoryValue.Text = summary.InventoryValue.ToString("N0");
+                SetText("lblSuppliersCount", summary.ActiveSuppliers.ToString());
+                SetText("lblProductsCount", summary.ProductsInStore.ToString());
+                SetText("lblLowStockCount", summary.LowStockCount.ToString());
+                SetText("lblInventoryValue", summary.InventoryValue.ToString("N0"));
+                SetText("lblSalesToday", "₱ " + summary.SalesToday.ToString("N2"));
+                SetText("lblTransactionsToday", summary.TransactionsToday.ToString());
 
                 // ----- low stock alerts -----
                 var low = _controller.GetLowStock(Rows);
@@ -63,24 +66,25 @@ namespace SAIMS.UI
         // finds a label by name, so we can fill rows in a loop
         private Label Lbl(string name) => (Label)Controls.Find(name, true)[0];
 
-        // =============== RESTOCK BUTTON ===============
+        // fills a card's label by name; does nothing if that label does not exist
+        private void SetText(string name, string text)
+        {
+            if (Controls.Find(name, true).FirstOrDefault() is Label label)
+                label.Text = text;
+        }
+
+        // =============== BUTTONS ===============
         private void btnRestock_Click(object? sender, EventArgs e)
         {
             frmProductManagement productManagement = new frmProductManagement();
             productManagement.Show();
             this.Hide();
         }
+
         private void btnSuppliers_Click(object sender, EventArgs e)
         {
             frmSuppliers supplierModule = new frmSuppliers();
             supplierModule.Show();
-            this.Hide();
-        }
-
-        private void btnSupplierProduct_Click(object sender, EventArgs e)
-        {
-            frmSupplierProduct supplierProduct = new frmSupplierProduct();
-            supplierProduct.Show();
             this.Hide();
         }
 
@@ -91,9 +95,30 @@ namespace SAIMS.UI
             this.Hide();
         }
 
+        private void btnCategories_Click(object sender, EventArgs e)
+        {
+            frmCategories categories = new frmCategories();
+            categories.Show();
+            this.Hide();
+        }
+
+        private void btnTransactions_Click(object sender, EventArgs e)
+        {
+            frmAdminTransactions transactions = new frmAdminTransactions();
+            transactions.Show();
+            this.Hide();
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             SessionHelper.Logout(this);
+        }
+
+        private void btnTransactions_Click_1(object sender, EventArgs e)
+        {
+            frmAdminTransactions adminTransactions = new frmAdminTransactions();
+            adminTransactions.Show();
+            this.Hide();
         }
     }
 }

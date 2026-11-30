@@ -31,7 +31,6 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(POS));
             panel1 = new Panel();
             btnLogout = new Button();
-            btnStockInquiry = new Button();
             btnTransaction = new Button();
             btnCategories = new Button();
             btnDashboard = new Button();
@@ -56,6 +55,8 @@
             btnCheckout = new Button();
             pnlPayment = new Panel();
             panel4 = new Panel();
+            label11 = new Label();
+            cboPayMethod = new ComboBox();
             btnPayCancel = new Button();
             btnPayConfirm = new Button();
             txtPayChange = new TextBox();
@@ -68,8 +69,8 @@
             lblVat = new Label();
             txtVat = new TextBox();
             cboDiscount = new ComboBox();
-            cboPayMethod = new ComboBox();
-            label11 = new Label();
+            txtDiscount = new TextBox();
+            cboUnit = new ComboBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvProducts).BeginInit();
@@ -83,7 +84,6 @@
             // 
             panel1.BackColor = Color.OrangeRed;
             panel1.Controls.Add(btnLogout);
-            panel1.Controls.Add(btnStockInquiry);
             panel1.Controls.Add(btnTransaction);
             panel1.Controls.Add(btnCategories);
             panel1.Controls.Add(btnDashboard);
@@ -100,7 +100,7 @@
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
             btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(36, 450);
+            btnLogout.Location = new Point(36, 399);
             btnLogout.Margin = new Padding(3, 2, 3, 2);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(245, 47);
@@ -108,21 +108,6 @@
             btnLogout.Text = "LOGOUT";
             btnLogout.UseVisualStyleBackColor = false;
             btnLogout.Click += btnLogout_Click;
-            // 
-            // btnStockInquiry
-            // 
-            btnStockInquiry.BackColor = Color.OrangeRed;
-            btnStockInquiry.FlatStyle = FlatStyle.Flat;
-            btnStockInquiry.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
-            btnStockInquiry.ForeColor = Color.White;
-            btnStockInquiry.Location = new Point(36, 399);
-            btnStockInquiry.Margin = new Padding(3, 2, 3, 2);
-            btnStockInquiry.Name = "btnStockInquiry";
-            btnStockInquiry.Size = new Size(245, 47);
-            btnStockInquiry.TabIndex = 20;
-            btnStockInquiry.Text = "STOCK INQUIRY";
-            btnStockInquiry.UseVisualStyleBackColor = false;
-            btnStockInquiry.Click += btnStockInquiry_Click;
             // 
             // btnTransaction
             // 
@@ -223,7 +208,7 @@
             btnAddToCart.FlatStyle = FlatStyle.Flat;
             btnAddToCart.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnAddToCart.ForeColor = SystemColors.ControlText;
-            btnAddToCart.Location = new Point(567, 314);
+            btnAddToCart.Location = new Point(694, 315);
             btnAddToCart.Name = "btnAddToCart";
             btnAddToCart.Size = new Size(106, 29);
             btnAddToCart.TabIndex = 12;
@@ -359,7 +344,7 @@
             // 
             pnlPayment.BackColor = Color.OrangeRed;
             pnlPayment.Controls.Add(panel4);
-            pnlPayment.Location = new Point(679, 168);
+            pnlPayment.Location = new Point(660, 163);
             pnlPayment.Name = "pnlPayment";
             pnlPayment.Size = new Size(376, 438);
             pnlPayment.TabIndex = 27;
@@ -382,6 +367,25 @@
             panel4.Name = "panel4";
             panel4.Size = new Size(347, 411);
             panel4.TabIndex = 0;
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label11.Location = new Point(25, 163);
+            label11.Name = "label11";
+            label11.Size = new Size(152, 21);
+            label11.TabIndex = 10;
+            label11.Text = "Mode Of Payment:";
+            // 
+            // cboPayMethod
+            // 
+            cboPayMethod.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cboPayMethod.FormattingEnabled = true;
+            cboPayMethod.Location = new Point(183, 160);
+            cboPayMethod.Name = "cboPayMethod";
+            cboPayMethod.Size = new Size(120, 29);
+            cboPayMethod.TabIndex = 9;
             // 
             // btnPayCancel
             // 
@@ -496,24 +500,21 @@
             cboDiscount.Size = new Size(100, 23);
             cboDiscount.TabIndex = 30;
             // 
-            // cboPayMethod
+            // txtDiscount
             // 
-            cboPayMethod.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            cboPayMethod.FormattingEnabled = true;
-            cboPayMethod.Location = new Point(183, 160);
-            cboPayMethod.Name = "cboPayMethod";
-            cboPayMethod.Size = new Size(120, 29);
-            cboPayMethod.TabIndex = 9;
+            txtDiscount.Location = new Point(1263, 583);
+            txtDiscount.Name = "txtDiscount";
+            txtDiscount.Size = new Size(75, 23);
+            txtDiscount.TabIndex = 31;
             // 
-            // label11
+            // cboUnit
             // 
-            label11.AutoSize = true;
-            label11.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label11.Location = new Point(25, 163);
-            label11.Name = "label11";
-            label11.Size = new Size(152, 21);
-            label11.TabIndex = 10;
-            label11.Text = "Mode Of Payment:";
+            cboUnit.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cboUnit.FormattingEnabled = true;
+            cboUnit.Location = new Point(567, 314);
+            cboUnit.Name = "cboUnit";
+            cboUnit.Size = new Size(121, 29);
+            cboUnit.TabIndex = 32;
             // 
             // POS
             // 
@@ -521,6 +522,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(255, 192, 128);
             ClientSize = new Size(1350, 729);
+            Controls.Add(txtDiscount);
             Controls.Add(cboDiscount);
             Controls.Add(txtVat);
             Controls.Add(lblVat);
@@ -543,6 +545,7 @@
             Controls.Add(txtSearch);
             Controls.Add(label1);
             Controls.Add(panel1);
+            Controls.Add(cboUnit);
             Margin = new Padding(3, 2, 3, 2);
             Name = "POS";
             Text = "POS";
@@ -564,7 +567,6 @@
         private Panel panel1;
         private PictureBox pictureBox1;
         private Button btnLogout;
-        private Button btnStockInquiry;
         private Button btnTransaction;
         private Button btnCategories;
         private Button btnDashboard;
@@ -602,5 +604,7 @@
         private ComboBox cboDiscount;
         private Label label11;
         private ComboBox cboPayMethod;
+        private TextBox txtDiscount;
+        private ComboBox cboUnit;
     }
 }

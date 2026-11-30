@@ -1,5 +1,14 @@
 ﻿namespace SAIMS.Model
 {
+    // Everything a sale needs, worked out from the VAT-inclusive subtotal
+    public readonly record struct SaleTotals(
+        decimal Subtotal,    // sum of the price tags (VAT already inside)
+        decimal Discount,    // the 20% Senior/PWD discount (0 for a normal sale)
+        decimal VatRemoved,  // VAT taken out of the price for VAT-exempt sales
+        decimal Vat,         // VAT that is inside the total (0 for VAT-exempt sales)
+        decimal Total,       // what the customer pays
+        decimal VatRate);    // 0.12 for a normal sale, 0 for a VAT-exempt sale
+
     public static class SaleCalculator
     {
         public const decimal DefaultVatRate = 0.12m;
@@ -10,19 +19,27 @@
         // Senior Citizen and PWD purchases are VAT-exempt
         public static bool IsVatExempt(string? type) => type == "Senior Citizen" || type == "PWD";
 
-        public static decimal VatRateFor(string? type) => IsVatExempt(type) ? 0m : DefaultVatRate;
+        private static decimal Round2(decimal v) => Math.Round(v, 2, MidpointRounding.AwayFromZero);
 
-        public static decimal DiscountFor(decimal subtotal, string? type) =>
-            IsVatExempt(type)
-                ? Math.Round(subtotal * SeniorPwdRate, 2, MidpointRounding.AwayFromZero)
-                : 0m;
-
-        // Total = (Subtotal - Discount) + VAT
-        public static (decimal Vat, decimal Total) Compute(decimal subtotal, decimal discount, decimal vatRate)
+        // Prices already include VAT, so the total never goes above the price tags.
+        //
+        // Normal sale:   Total = Subtotal            (VAT shown is the part inside the total)
+        // Senior / PWD:  Net      = Subtotal / 1.12  (take the VAT out first)
+        //                Discount = 20% of Net
+        //                Total    = Net - Discount
+        public static SaleTotals Compute(decimal subtotal, string? discountType)
         {
-            decimal taxable = Math.Max(subtotal - discount, 0);
-            decimal vat = Math.Round(taxable * vatRate, 2, MidpointRounding.AwayFromZero);
-            return (vat, taxable + vat);
+            subtotal = Math.Max(subtotal, 0);
+
+            if (IsVatExempt(discountType))
+            {
+                decimal net = Round2(subtotal / (1 + DefaultVatRate));
+                decimal discount = Round2(net * SeniorPwdRate);
+                return new SaleTotals(subtotal, discount, subtotal - net, 0m, net - discount, 0m);
+            }
+
+            decimal vat = Round2(subtotal * DefaultVatRate / (1 + DefaultVatRate));
+            return new SaleTotals(subtotal, 0m, 0m, vat, subtotal, DefaultVatRate);
         }
     }
 }

@@ -5,7 +5,11 @@ namespace SAIMS.BusinessLogic
 {
     public class SaleController
     {
+        private const int CashierRecentLimit = 20;   // how many recent sales a cashier can see
+
         private readonly SaleRepository _repo = new();
+
+        private static int CurrentUserId() => Convert.ToInt32(UserSession.Current?.Id ?? 0);
 
         // Returns null when the sale is saved, otherwise the error message
         public string? Checkout(SaleModel sale, out int saleId)
@@ -16,18 +20,25 @@ namespace SAIMS.BusinessLogic
             if (sale.Items.Count == 0) return "The cart is empty.";
             if (sale.Items.Any(i => i.Quantity <= 0))
                 return "A cart item has an invalid quantity.";
-            if (sale.Discount < 0) return "Discount cannot be negative.";
+            if (sale.Items.Any(i => string.IsNullOrWhiteSpace(i.UnitName)))
+                return "A cart item has no unit.";
 
-            // The totals are recomputed here, so the UI cannot send wrong numbers
+            // NEW: the unit price and pieces-per-unit are read from the database,
+            // so the UI cannot send a wrong price or a wrong box size.
+            string? unitError = _repo.ResolveUnits(sale.Items);
+            if (unitError != null) return unitError;
+
+            // The totals are recomputed here, so the UI cannot send wrong numbers.
+            // Prices already include VAT (see SaleCalculator).
             sale.Subtotal = sale.Items.Sum(i => i.UnitPrice * i.Quantity);
-            if (sale.Discount > sale.Subtotal)
-                return "Discount cannot be more than the subtotal.";
 
-            sale.Discount = SaleCalculator.DiscountFor(sale.Subtotal, sale.DiscountType);
-            sale.VatRate = SaleCalculator.VatRateFor(sale.DiscountType);
-            var t = SaleCalculator.Compute(sale.Subtotal, sale.Discount, sale.VatRate);
+            var t = SaleCalculator.Compute(sale.Subtotal, sale.DiscountType);
+            sale.Discount = t.Discount;
+            sale.VatRate = t.VatRate;
             sale.VatAmount = t.Vat;
             sale.Total = t.Total;
+
+            // GCash / Card are paid in the exact amount
             if (!PaymentTypes.IsCash(sale.PaymentMethod))
                 sale.AmountPaid = sale.Total;
             if (sale.AmountPaid < sale.Total)
@@ -43,9 +54,38 @@ namespace SAIMS.BusinessLogic
         }
 
         // =============== TRANSACTIONS ===============
-        public List<SaleSummaryModel> GetTransactions(string? search = null) =>
-            _repo.GetTransactions(search);
+        // The role rules live here, so no screen can bypass them:
+        //   Admin   -> full history (any filter the screen asks for)
+        //   Cashier -> only their own sales, and only the latest few
+        //   nobody logged in -> nothing
+        public List<SaleSummaryModel> GetTransactions(string? search = null, int? cashierId = null,
+                                                      DateTime? from = null, DateTime? to = null,
+                                                      int? top = null)
+        {
+            if (UserSession.IsCashier)
+            {
+                cashierId = CurrentUserId();
+                from = null;
+                to = null;
+                top = Math.Min(top ?? CashierRecentLimit, CashierRecentLimit);
+            }
+            else if (!UserSession.IsAdmin)
+            {
+                return new List<SaleSummaryModel>();
+            }
 
-        public SaleModel? GetSale(int saleId) => _repo.GetSale(saleId);
+            return _repo.GetTransactions(search, cashierId, from, to, top);
+        }
+
+        // A cashier can only open their own receipts
+        public SaleModel? GetSale(int saleId)
+        {
+            var sale = _repo.GetSale(saleId);
+            if (sale == null) return null;
+
+            if (UserSession.IsAdmin) return sale;
+            if (UserSession.IsCashier && sale.CashierID == CurrentUserId()) return sale;
+            return null;
+        }
     }
 }

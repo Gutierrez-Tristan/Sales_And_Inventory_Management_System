@@ -6,44 +6,35 @@ namespace SAIMS.UI
 {
     public partial class frmProductManagement : Form
     {
-        private enum GridMode { Store, Suppliers, SupplierItems }
-
         private readonly SupplierController _supplierController = new();
-        private readonly SupplierProductController _supplierProductController = new();
         private readonly ProductController _productController = new();
 
-        private GridMode _mode = GridMode.Store;
-        private SupplierModel? _supplier;              // chosen supplier
-        private SupplierProductModel? _supplierItem;   // chosen supplier item
-        private ProductModel? _restocking;             // product being restocked
-        private bool _loading = false;                 // stops search from reloading while we clear it
+        private List<ProductModel> _all = new();   // every product, before search / filters
+        private ProductModel? _editing;            // product being edited (null = adding a new one)
+        private ProductModel? _restocking;         // product being restocked
+        private bool _loading = false;             // stops filters from reloading while we fill them
+        private bool _calc = false;                // stops cost / markup / price from calling each other forever
 
         public frmProductManagement()
         {
             InitializeComponent();
+            SessionHelper.RequireRole(this, "Admin");
 
-            // Filled by double-clicking, not typed
-            foreach (var t in new[] { txtSupplier, txtProduct, txtAddSupplier, txtAddItem, txtAddCategory,
-                                      txtRsProduct, txtRsSupplier, txtRsCategory,
-                                      txtRsStoreStock, txtRsSupplierStock })
-                t.ReadOnly = true;
+            // Filled by the program, not typed
+            txtMargin.ReadOnly = true;
+            txtRsProduct.ReadOnly = true;
+            txtRsStock.ReadOnly = true;
+            txtRsReorder.ReadOnly = true;
 
-            numCostPrice.DecimalPlaces = 2; numCostPrice.Maximum = 1000000;
-            numCostPrice.ReadOnly = true;          // cost comes from the supplier's unit price
-            numCostPrice.InterceptArrowKeys = false;
-            numSellingPrice.DecimalPlaces = 2; numSellingPrice.Maximum = 1000000;
-            numRsCost.DecimalPlaces = 2; numRsCost.Maximum = 1000000;
-            numRsTotal.DecimalPlaces = 2; numRsTotal.Maximum = 1000000000;
-            numRsTotal.ReadOnly = true;            // computed: cost x quantity
-            numRsTotal.InterceptArrowKeys = false;
+            cboSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboCategory.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboAllCategories.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboUnit.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboUnit.Items.Clear();
+            cboUnit.Items.AddRange(new object[] { "None", "Box", "Pack", "Kg" });
+            dtpRsDate.Format = DateTimePickerFormat.Short;
 
-            dgvMain.AutoGenerateColumns = false;
-            dgvMain.AllowUserToAddRows = false;
-            dgvMain.ReadOnly = true;
-            dgvMain.MultiSelect = false;
-            dgvMain.RowHeadersVisible = false;
-            dgvMain.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMain.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            SetupGrid();
 
             // Popup panels: centered, hidden until needed
             CenterPanels();
@@ -51,32 +42,49 @@ namespace SAIMS.UI
             pnlRestock.Visible = false;
             Resize += (s, e) => CenterPanels();
 
-            ShowStore();
+            LoadCategoryFilter();
+            LoadProducts();
 
-            btnSelectSupplier.Click += (s, e) => { ClearSearch(); ShowSuppliers(); };
-            btnAddProductToStore.Click += btnAddProductToStore_Click;
-            btnRefresh.Click += btnRefresh_Click;
-            txtSearch.TextChanged += txtSearch_TextChanged;
-
-            dgvMain.CellDoubleClick += dgvMain_CellDoubleClick;
-            dgvMain.CellContentClick += dgvMain_CellContentClick;
+            // toolbar
+            txtSearch.TextChanged += (s, e) => { if (!_loading) ApplyFilters(); };
+            cboAllCategories.SelectedIndexChanged += (s, e) => { if (!_loading) ApplyFilters(); };
+            chkLowStockOnly.CheckedChanged += (s, e) => ApplyFilters();
+            btnAddProduct.Click += (s, e) => OpenAddPanel(null);
+            btnEdit.Click += (s, e) => { var p = SelectedProduct(); if (p != null) OpenAddPanel(p); };
+            BtnRestock.Click += (s, e) => { var p = SelectedProduct(); if (p != null) OpenRestockPanel(p); };
+            btnDelete.Click += btnDelete_Click;
+            dgvMain.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex < 0) return;
+                var p = SelectedProduct();
+                if (p != null) OpenAddPanel(p);
+            };
             dgvMain.CellFormatting += dgvMain_CellFormatting;
 
-            btnAddSave.Click += btnAddSave_Click;
-            btnAddCancel.Click += (s, e) => HidePanels();
-
-            txtRsQty.TextChanged += (s, e) => RecalcTotal();
-            numRsCost.ValueChanged += (s, e) => RecalcTotal();
-            btnConfirm.Click += btnConfirm_Click;
-            btnRestockCancel.Click += (s, e) => HidePanels();
-
+            // Add / Edit panel
+            btnSaveProduct.Click += btnSaveProduct_Click;
+            btnCancelAddProduct.Click += (s, e) => HidePanels();
+            txtCostPrice.TextChanged += (s, e) => PriceChanged(txtCostPrice);
+            txtMarkup.TextChanged += (s, e) => PriceChanged(txtMarkup);
+            txtSellingPrice.TextChanged += (s, e) => PriceChanged(txtSellingPrice);
+            txtCostPrice.KeyPress += MoneyOnly;
+            txtMarkup.KeyPress += MoneyOnly;
+            txtSellingPrice.KeyPress += MoneyOnly;
             txtOpeningStock.KeyPress += DigitsOnly;
             txtReorderLevel.KeyPress += DigitsOnly;
+            cboUnit.SelectedIndexChanged += (s, e) => UnitChanged();
+            txtUnitPieces.KeyPress += DigitsOnly;
+            txtUnitPrice.KeyPress += MoneyOnly;
+
+            // Restock panel
+            btnConfirmRestock.Click += btnConfirmRestock_Click;
+            btnCancelRestock.Click += (s, e) => HidePanels();
+            txtRsQty.TextChanged += (s, e) => UpdateAfterStock();
             txtRsQty.KeyPress += DigitsOnly;
+            txtRsCost.KeyPress += MoneyOnly;
         }
 
         // =============== PANEL POSITION ===============
-        // Centers each popup panel inside its own parent container
         private void CenterPanels()
         {
             CenterInParent(pnlAddProduct);
@@ -90,67 +98,25 @@ namespace SAIMS.UI
             panel.Top = (host.ClientSize.Height - panel.Height) / 2;
         }
 
-        // =============== GRID: STORE PRODUCTS (default view) ===============
-        private void ShowStore()
+        // =============== GRID ===============
+        private void SetupGrid()
         {
-            _mode = GridMode.Store;
-            dgvMain.DataSource = null;
-            dgvMain.Columns.Clear();
-            AddText("ItemName", "Product", 140);
+            dgvMain.AutoGenerateColumns = false;
+            dgvMain.AllowUserToAddRows = false;
+            dgvMain.ReadOnly = true;
+            dgvMain.MultiSelect = false;
+            dgvMain.RowHeadersVisible = false;
+            dgvMain.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvMain.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            AddText("ItemName", "Product", 150);
             AddText("CategoryName", "Category", 90);
-            AddText("SupplierName", "Supplier", 100);
+            AddText("SupplierName", "Supplier", 110);
             AddText("CostPrice", "Cost", 60, "N2");
-            AddText("SellingPrice", "Price", 60, "N2");
+            AddText("SellingPrice", "Price (VAT incl.)", 80, "N2");
             AddText("Stock", "Stock", 50);
             AddText("ReorderLevel", "Reorder", 55);
-            AddText("StockStatus", "Status", 75);
-            dgvMain.Columns.Add(new DataGridViewButtonColumn
-            {
-                Name = "colRestock",
-                HeaderText = "",
-                Text = "Restock",
-                UseColumnTextForButtonValue = true,
-                FillWeight = 70
-            });
-
-            dgvMain.DataSource = new BindingList<ProductModel>(
-                _productController.GetAll(txtSearch.Text));
-        }
-
-        // =============== GRID: SUPPLIERS ===============
-        private void ShowSuppliers()
-        {
-            _mode = GridMode.Suppliers;
-            dgvMain.DataSource = null;
-            dgvMain.Columns.Clear();
-            AddText("Name", "Supplier", 150);
-            AddText("Email", "Email", 140);
-            AddText("Phone", "Phone", 90);
-            AddText("Address", "Address", 140);
-            AddText("ItemCount", "Items", 45);
-
-            var suppliers = _supplierController.GetAll(txtSearch.Text)
-                                               .Where(s => s.IsActive)
-                                               .ToList();
-            dgvMain.DataSource = new BindingList<SupplierModel>(suppliers);
-        }
-
-        // =============== GRID: SUPPLIER'S ITEMS ===============
-        private int ShowSupplierItems()
-        {
-            if (_supplier == null) return 0;
-
-            _mode = GridMode.SupplierItems;
-            dgvMain.DataSource = null;
-            dgvMain.Columns.Clear();
-            AddText("ItemName", "Item Name", 170);
-            AddText("CategoryName", "Category", 100);
-            AddText("UnitPrice", "Unit Cost", 80, "N2");
-            AddText("Stock", "Supplier Stock", 80);
-
-            var items = _supplierProductController.GetBySupplier(_supplier.SupplierID, txtSearch.Text);
-            dgvMain.DataSource = new BindingList<SupplierProductModel>(items);
-            return items.Count;
+            AddText("StockStatus", "Status", 70);
         }
 
         private void AddText(string prop, string header, float weight, string? format = null)
@@ -164,210 +130,334 @@ namespace SAIMS.UI
         // Colour the Status cell (Low / Out of stock)
         private void dgvMain_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (_mode != GridMode.Store || e.RowIndex < 0) return;
+            if (e.RowIndex < 0) return;
             if (dgvMain.Columns[e.ColumnIndex].DataPropertyName != "StockStatus") return;
 
             string text = e.Value?.ToString() ?? "";
-            if (text == "Low")
-                e.CellStyle.ForeColor = Color.DarkOrange;
-            else if (text == "Out of stock")
-                e.CellStyle.ForeColor = Color.Red;
+            if (text == "Low") e.CellStyle.ForeColor = Color.DarkOrange;
+            else if (text == "Out of stock") e.CellStyle.ForeColor = Color.Red;
         }
 
-        // =============== DOUBLE-CLICK ===============
-        private void dgvMain_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
+        // =============== LOAD / FILTER ===============
+        private void LoadCategoryFilter()
         {
-            if (e.RowIndex < 0) return;
-            object? row = dgvMain.Rows[e.RowIndex].DataBoundItem;
-
-            if (row is SupplierModel supplier)
-                ChooseSupplier(supplier);
-            else if (row is SupplierProductModel item)
-                ChooseItem(item);
+            _loading = true;
+            var items = new List<LookupItem> { new() { Id = 0, Name = "All Categories" } };
+            items.AddRange(_productController.GetCategories());
+            cboAllCategories.DisplayMember = "Name";
+            cboAllCategories.ValueMember = "Id";
+            cboAllCategories.DataSource = items;
+            cboAllCategories.SelectedIndex = 0;
+            _loading = false;
         }
 
-        private void ChooseSupplier(SupplierModel s)
+        private void LoadProducts()
         {
-            _supplier = s;
-            _supplierItem = null;
-            txtSupplier.Text = s.Name;
-            txtProduct.Clear();
+            _all = _productController.GetAll(null);
+            ApplyFilters();
+        }
 
-            // Switch the grid after the double-click finishes
-            BeginInvoke(new Action(() =>
+        // Search + category + "low stock only", all done on the loaded list
+        private void ApplyFilters()
+        {
+            string q = txtSearch.Text.Trim();
+            IEnumerable<ProductModel> rows = _all;
+
+            if (q.Length > 0)
+                rows = rows.Where(p => Has(p.ItemName, q) || Has(p.CategoryName, q) || Has(p.SupplierName, q));
+            if (cboAllCategories.SelectedItem is LookupItem c && c.Id > 0)
+                rows = rows.Where(p => p.CategoryID == c.Id);
+            if (chkLowStockOnly.Checked)
+                rows = rows.Where(p => p.Stock <= p.ReorderLevel);
+
+            dgvMain.DataSource = new BindingList<ProductModel>(rows.ToList());
+            UpdateSummary();
+        }
+
+        private static bool Has(string text, string q) =>
+            text.Contains(q, StringComparison.OrdinalIgnoreCase);
+
+        private void UpdateSummary()
+        {
+            lblProducts.Text = _all.Count.ToString();
+            lblLowStock.Text = _all.Count(p => p.Stock <= p.ReorderLevel).ToString();
+            lblInventoryLevel.Text = "₱ " + _all.Sum(p => p.Stock * p.CostPrice).ToString("N2");
+        }
+
+        private ProductModel? SelectedProduct()
+        {
+            if (dgvMain.CurrentRow?.DataBoundItem is ProductModel p) return p;
+            MessageBox.Show("Select a product first.", "Product Management");
+            return null;
+        }
+
+        // =============== ADD / EDIT PRODUCT ===============
+        private void OpenAddPanel(ProductModel? p)
+        {
+            _editing = p;
+            bool edit = p != null;
+
+            // suppliers (active ones, plus the product's own supplier when editing)
+            var suppliers = _supplierController.GetAll("")
+                .Where(s => s.IsActive || (p != null && s.SupplierID == p.SupplierID))
+                .ToList();
+            cboSupplier.DisplayMember = "Name";
+            cboSupplier.ValueMember = "SupplierID";
+            cboSupplier.DataSource = suppliers;
+
+            cboCategory.DisplayMember = "Name";
+            cboCategory.ValueMember = "Id";
+            cboCategory.DataSource = _productController.GetCategories();
+
+            lblAddTitle.Text = edit ? "EDIT PRODUCT" : "ADD PRODUCT";
+            btnSaveProduct.Text = edit ? "Save Changes" : "Save Product";
+            label14.Text = edit ? "Current Stock (use Restock)" : "Opening Stock";
+            txtOpeningStock.Enabled = !edit;
+
+            _calc = true;      // fill the boxes without triggering the price calculation
+            txtProductName.Text = p?.ItemName ?? "";
+            if (p == null)
             {
-                ClearSearch();
-                if (ShowSupplierItems() == 0)
-                    MessageBox.Show("This supplier has no items yet. Add them in Supplier's Products.",
-                                    "Product Management");
-            }));
-        }
-
-        private void ChooseItem(SupplierProductModel item)
-        {
-            _supplierItem = item;
-            txtProduct.Text = item.ItemName;
-        }
-
-        // =============== ADD PRODUCT TO THE STORE ===============
-        private void btnAddProductToStore_Click(object? sender, EventArgs e)
-        {
-            if (_supplier == null || _supplierItem == null)
-            {
-                MessageBox.Show("Select a supplier, then double-click one of its items first.",
-                                "Product Management");
-                return;
+                cboSupplier.SelectedIndex = -1;
+                cboCategory.SelectedIndex = -1;
             }
-
-            if (_productController.IsInStore(_supplierItem.SupplierProductID))
+            else
             {
-                MessageBox.Show("This item is already in the store. Use Restock on the product list instead.",
-                                "Product Management");
-                return;
+                cboSupplier.SelectedValue = p.SupplierID;
+                if (p.CategoryID.HasValue) cboCategory.SelectedValue = p.CategoryID.Value;
+                else cboCategory.SelectedIndex = -1;
             }
+            txtCostPrice.Text = p == null ? "" : p.CostPrice.ToString("0.00");
+            txtSellingPrice.Text = p == null ? "" : p.SellingPrice.ToString("0.00");
+            txtMarkup.Text = p != null && p.CostPrice > 0
+                ? ((p.SellingPrice - p.CostPrice) / p.CostPrice * 100).ToString("0.##") : "";
+            txtOpeningStock.Text = p == null ? "0" : p.Stock.ToString();
+            txtReorderLevel.Text = p == null ? "0" : p.ReorderLevel.ToString();
+            _calc = false;
+            UpdateMargin();
 
-            txtAddSupplier.Text = _supplier.Name;
-            txtAddItem.Text = _supplierItem.ItemName;
-            txtAddCategory.Text = _supplierItem.CategoryName;
-            numCostPrice.Value = Math.Min(_supplierItem.UnitPrice, numCostPrice.Maximum);  // supplier's unit price
-            numSellingPrice.Value = 0;
-            txtOpeningStock.Text = "0";
-            txtReorderLevel.Text = "0";
+            // Box / Pack / Kg
+            var unit = p == null ? null : ProductUnitStore.Get(p.ProductID);
+            cboUnit.SelectedItem = unit?.Name ?? "None";
+            txtUnitPieces.Text = unit?.Pieces.ToString() ?? "";
+            txtUnitPrice.Text = unit?.Price.ToString("0.00") ?? "";
+            UnitChanged();
 
             pnlRestock.Visible = false;
             CenterPanels();
             pnlAddProduct.Visible = true;
             pnlAddProduct.BringToFront();
             SetBusy(true);
+            txtProductName.Focus();
         }
 
-        private void btnAddSave_Click(object? sender, EventArgs e)
+        // Pieces and price are only needed when a unit is chosen
+        private void UnitChanged()
         {
-            if (_supplierItem == null) return;
+            bool hasUnit = cboUnit.SelectedIndex > 0;
+            txtUnitPieces.Enabled = hasUnit;
+            txtUnitPrice.Enabled = hasUnit;
+            if (!hasUnit)
+            {
+                txtUnitPieces.Clear();
+                txtUnitPrice.Clear();
+            }
+        }
 
-            if (!int.TryParse(txtOpeningStock.Text.Trim(), out int opening) ||
-                !int.TryParse(txtReorderLevel.Text.Trim(), out int reorder))
+        // Cost, markup % and selling price follow each other
+        private void PriceChanged(Control source)
+        {
+            if (_calc) return;
+            _calc = true;
+
+            decimal cost = ParseMoney(txtCostPrice.Text);
+            if (source == txtSellingPrice)
+            {
+                decimal sell = ParseMoney(txtSellingPrice.Text);
+                txtMarkup.Text = cost > 0 && sell > 0 ? ((sell - cost) / cost * 100).ToString("0.##") : "";
+            }
+            else if (txtMarkup.Text.Trim() != "")          // cost or markup changed
+            {
+                decimal markup = ParseMoney(txtMarkup.Text);
+                txtSellingPrice.Text = Math.Round(cost * (1 + markup / 100), 2,
+                                                  MidpointRounding.AwayFromZero).ToString("0.00");
+            }
+            else                                           // cost changed, no markup yet
+            {
+                decimal sell = ParseMoney(txtSellingPrice.Text);
+                if (cost > 0 && sell > 0)
+                    txtMarkup.Text = ((sell - cost) / cost * 100).ToString("0.##");
+            }
+
+            _calc = false;
+            UpdateMargin();
+        }
+
+        private void UpdateMargin()
+        {
+            decimal cost = ParseMoney(txtCostPrice.Text);
+            decimal sell = ParseMoney(txtSellingPrice.Text);
+            decimal margin = sell - cost;
+            decimal pct = sell > 0 ? margin / sell * 100 : 0;
+            txtMargin.Text = $"{margin:N2} ({pct:0.#}%)";
+        }
+
+        private void btnSaveProduct_Click(object? sender, EventArgs e)
+        {
+            if (cboSupplier.SelectedValue is not int supplierId)
+            {
+                MessageBox.Show("Select a supplier.", "Cannot save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (cboCategory.SelectedValue is not int categoryId)
+            {
+                MessageBox.Show("Select a category.", "Cannot save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int opening = 0;
+            if (!int.TryParse(txtReorderLevel.Text.Trim(), out int reorder) ||
+                (_editing == null && !int.TryParse(txtOpeningStock.Text.Trim(), out opening)))
             {
                 MessageBox.Show("Opening stock and reorder level must be whole numbers.",
                                 "Cannot save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            string unitName = cboUnit.SelectedItem?.ToString() ?? "None";
+            int.TryParse(txtUnitPieces.Text.Trim(), out int pieces);
+            decimal unitPrice = ParseMoney(txtUnitPrice.Text);
+            if (unitName != "None" && (pieces < 2 || unitPrice <= 0))
+            {
+                MessageBox.Show("Enter at least 2 pieces per unit and a unit price.",
+                                "Cannot save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            decimal cost = ParseMoney(txtCostPrice.Text);
+            decimal sell = ParseMoney(txtSellingPrice.Text);
+            if (sell > 0 && sell < cost)
+            {
+                var ask = MessageBox.Show("The selling price is below the cost price. Save anyway?",
+                                          "Check the price", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (ask != DialogResult.Yes) return;
+            }
+
             var product = new ProductModel
             {
-                SupplierProductID = _supplierItem.SupplierProductID,
-                CostPrice = numCostPrice.Value,
-                SellingPrice = numSellingPrice.Value,
+                ProductID = _editing?.ProductID ?? 0,
+                ItemName = txtProductName.Text,
+                SupplierID = supplierId,
+                CategoryID = categoryId,
+                CostPrice = cost,
+                SellingPrice = sell,
                 ReorderLevel = reorder
             };
 
-            string? error = _productController.Add(product, opening);
+            bool adding = _editing == null;
+            string? error = adding ? _productController.Add(product, opening)
+                                   : _productController.Update(product);
             if (error != null)
             {
                 MessageBox.Show(error, "Cannot save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            MessageBox.Show("Product added to the store.", "Success");
+            try
+            {
+                // A new product has no ID yet, so look it up
+                int id = _editing?.ProductID ?? _productController.GetAll(null)
+                    .Where(x => x.SupplierID == supplierId &&
+                                x.ItemName.Trim().Equals(product.ItemName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .Max(x => x.ProductID);
+                ProductUnitStore.Save(id, unitName, pieces, unitPrice);
+                MessageBox.Show(adding ? "Product added." : "Product updated.", "Success");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Product saved, but the unit was not: " + ex.Message,
+                                "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
             HidePanels();
-            ResetSelection();
-            ClearSearch();
-            ShowStore();
+            LoadProducts();
         }
 
         // =============== RESTOCK ===============
-        private void dgvMain_CellContentClick(object? sender, DataGridViewCellEventArgs e)
+        private void OpenRestockPanel(ProductModel p)
         {
-            if (e.RowIndex < 0 || _mode != GridMode.Store) return;
-            if (dgvMain.Columns[e.ColumnIndex].Name != "colRestock") return;
-            if (dgvMain.Rows[e.RowIndex].DataBoundItem is not ProductModel p) return;
-
             _restocking = p;
             txtRsProduct.Text = p.ItemName;
-            txtRsSupplier.Text = p.SupplierName;
-            txtRsCategory.Text = p.CategoryName;
-            txtRsStoreStock.Text = p.Stock.ToString();
-            txtRsSupplierStock.Text = p.SupplierStock.ToString();
-            numRsCost.Value = Math.Min(p.SupplierUnitPrice, numRsCost.Maximum);  // supplier's current cost
-            txtRsQty.Text = "";
-            RecalcTotal();
+            txtRsStock.Text = p.Stock.ToString();
+            txtRsReorder.Text = p.ReorderLevel.ToString();
+            txtRsQty.Clear();
+            txtRsCost.Text = p.CostPrice.ToString("0.00");
+            dtpRsDate.Value = DateTime.Today;
+            UpdateAfterStock();
 
             pnlAddProduct.Visible = false;
             CenterPanels();
             pnlRestock.Visible = true;
             pnlRestock.BringToFront();
             SetBusy(true);
+            txtRsQty.Focus();
         }
 
-        private void RecalcTotal()
+        private void UpdateAfterStock()
         {
             int.TryParse(txtRsQty.Text.Trim(), out int qty);
-            numRsTotal.Value = Math.Min(numRsCost.Value * qty, numRsTotal.Maximum);
+            lblRsAfter.Text = $"Stock after restock: {(_restocking?.Stock ?? 0) + qty}";
         }
 
-        private void btnConfirm_Click(object? sender, EventArgs e)
+        private void btnConfirmRestock_Click(object? sender, EventArgs e)
         {
             if (_restocking == null) return;
 
             if (!int.TryParse(txtRsQty.Text.Trim(), out int qty))
             {
-                MessageBox.Show("Quantity to buy must be a whole number.",
+                MessageBox.Show("Quantity received must be a whole number.",
                                 "Cannot restock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string? error = _productController.Restock(_restocking.ProductID, qty, numRsCost.Value);
+            string? error = _productController.Restock(_restocking.ProductID, qty,
+                                                       ParseMoney(txtRsCost.Text), dtpRsDate.Value.Date);
             if (error != null)
             {
                 MessageBox.Show(error, "Cannot restock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            MessageBox.Show($"Restocked {qty} unit(s) of {_restocking.ItemName}.", "Success");
+            MessageBox.Show($"Restocked {qty} piece(s) of {_restocking.ItemName}.", "Success");
             HidePanels();
-            ClearSearch();
-            ShowStore();
+            LoadProducts();
         }
 
-        // =============== SEARCH / REFRESH ===============
-        private void txtSearch_TextChanged(object? sender, EventArgs e)
+        // =============== DELETE ===============
+        private void btnDelete_Click(object? sender, EventArgs e)
         {
-            if (_loading) return;
-            switch (_mode)
+            var p = SelectedProduct();
+            if (p == null) return;
+
+            var ask = MessageBox.Show($"Delete \"{p.ItemName}\"? This cannot be undone.",
+                                      "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (ask != DialogResult.Yes) return;
+
+            string? error = _productController.Delete(p.ProductID);
+            if (error != null)
             {
-                case GridMode.Store: ShowStore(); break;
-                case GridMode.Suppliers: ShowSuppliers(); break;
-                case GridMode.SupplierItems: ShowSupplierItems(); break;
+                MessageBox.Show(error, "Cannot delete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-        }
-
-        private void btnRefresh_Click(object? sender, EventArgs e)
-        {
-            ClearSearch();
-            ResetSelection();
-            ShowStore();
+            LoadProducts();
         }
 
         // =============== HELPERS ===============
-        private void ClearSearch()
-        {
-            _loading = true;
-            txtSearch.Clear();
-            _loading = false;
-        }
-
-        private void ResetSelection()
-        {
-            _supplier = null;
-            _supplierItem = null;
-            txtSupplier.Clear();
-            txtProduct.Clear();
-        }
-
         private void HidePanels()
         {
             pnlAddProduct.Visible = false;
             pnlRestock.Visible = false;
+            _editing = null;
             _restocking = null;
             SetBusy(false);
         }
@@ -375,17 +465,30 @@ namespace SAIMS.UI
         // Lock the screen behind a popup panel
         private void SetBusy(bool busy)
         {
-            btnSelectSupplier.Enabled = !busy;
-            btnAddProductToStore.Enabled = !busy;
-            btnRefresh.Enabled = !busy;
             txtSearch.Enabled = !busy;
+            cboAllCategories.Enabled = !busy;
+            chkLowStockOnly.Enabled = !busy;
+            btnAddProduct.Enabled = !busy;
+            btnEdit.Enabled = !busy;
+            BtnRestock.Enabled = !busy;
+            btnDelete.Enabled = !busy;
             dgvMain.Enabled = !busy;
         }
+
+        private static decimal ParseMoney(string text) =>
+            decimal.TryParse(text.Trim(), out var v) ? v : 0;
 
         private void DigitsOnly(object? sender, KeyPressEventArgs e)
         {
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
                 e.Handled = true;
+        }
+
+        private void MoneyOnly(object? sender, KeyPressEventArgs e)
+        {
+            bool ok = char.IsControl(e.KeyChar) || char.IsDigit(e.KeyChar) ||
+                      (e.KeyChar == '.' && sender is TextBox tb && !tb.Text.Contains('.'));
+            if (!ok) e.Handled = true;
         }
 
         // =============== NAVIGATION ===============
@@ -403,24 +506,37 @@ namespace SAIMS.UI
             this.Hide();
         }
 
-        private void btnSupplierProduct_Click(object sender, EventArgs e)
+        private void btnCategories_Click(object sender, EventArgs e)
         {
-            frmSupplierProduct supplierProduct = new frmSupplierProduct();
-            supplierProduct.Show();
+            frmCategories categories = new frmCategories();
+            categories.Show();
             this.Hide();
         }
 
-        // Empty handlers kept because the designer may still point to them
-        private void panel5_Paint(object sender, PaintEventArgs e) { }
-        private void panel4_Paint(object sender, PaintEventArgs e) { }
-        private void button3_Click(object sender, EventArgs e) { }
-        private void txtProduct_TextChanged(object sender, EventArgs e) { }
-        private void numericUpDown3_ValueChanged(object sender, EventArgs e) { }
-        private void numericUpDown2_ValueChanged(object sender, EventArgs e) { }
+        private void btnTransactions_Click(object sender, EventArgs e)
+        {
+            frmAdminTransactions transactions = new frmAdminTransactions();
+            transactions.Show();
+            this.Hide();
+        }
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
             SessionHelper.Logout(this);
+        }
+
+        // Empty handlers kept because the Designer still points to them
+        private void txtSearch_TextChanged_1(object sender, EventArgs e) { }
+        private void textBox3_TextChanged(object sender, EventArgs e) { }
+        private void textBox8_TextChanged(object sender, EventArgs e) { }
+        private void label17_Click(object sender, EventArgs e) { }
+        private void panel8_Paint(object sender, PaintEventArgs e) { }
+
+        private void btnTransactions_Click_1(object sender, EventArgs e)
+        {
+            frmAdminTransactions adminTransactions = new frmAdminTransactions();
+            adminTransactions.Show();
+            this.Hide();
         }
     }
 }

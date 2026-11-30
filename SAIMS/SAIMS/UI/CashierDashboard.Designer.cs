@@ -31,7 +31,6 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CashierDashboard));
             panel1 = new Panel();
             btnLogout = new Button();
-            btnStockInquiry = new Button();
             btnTransaction = new Button();
             btnPOS = new Button();
             btnDashboard = new Button();
@@ -40,28 +39,25 @@
             label1 = new Label();
             dgvRecent = new DataGridView();
             btnReload = new Button();
-            panel2 = new Panel();
+            label3 = new Label();
             lblSalesToday = new Label();
-            panel3 = new Panel();
-            lblTransactions = new Label();
-            panel4 = new Panel();
+            panel2 = new Panel();
             lblItemsSold = new Label();
-            panel5 = new Panel();
-            lblLowStock = new Label();
+            panel4 = new Panel();
+            lblTransactions = new Label();
+            panel3 = new Panel();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvRecent).BeginInit();
             panel2.SuspendLayout();
-            panel3.SuspendLayout();
             panel4.SuspendLayout();
-            panel5.SuspendLayout();
+            panel3.SuspendLayout();
             SuspendLayout();
             // 
             // panel1
             // 
             panel1.BackColor = Color.OrangeRed;
             panel1.Controls.Add(btnLogout);
-            panel1.Controls.Add(btnStockInquiry);
             panel1.Controls.Add(btnTransaction);
             panel1.Controls.Add(btnPOS);
             panel1.Controls.Add(btnDashboard);
@@ -78,7 +74,7 @@
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
             btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(37, 424);
+            btnLogout.Location = new Point(37, 373);
             btnLogout.Margin = new Padding(3, 2, 3, 2);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(245, 47);
@@ -86,20 +82,6 @@
             btnLogout.Text = "LOGOUT";
             btnLogout.UseVisualStyleBackColor = false;
             btnLogout.Click += btnLogout_Click;
-            // 
-            // btnStockInquiry
-            // 
-            btnStockInquiry.BackColor = Color.OrangeRed;
-            btnStockInquiry.FlatStyle = FlatStyle.Flat;
-            btnStockInquiry.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
-            btnStockInquiry.ForeColor = Color.White;
-            btnStockInquiry.Location = new Point(37, 373);
-            btnStockInquiry.Margin = new Padding(3, 2, 3, 2);
-            btnStockInquiry.Name = "btnStockInquiry";
-            btnStockInquiry.Size = new Size(245, 47);
-            btnStockInquiry.TabIndex = 13;
-            btnStockInquiry.Text = "STOCK INQUIRY";
-            btnStockInquiry.UseVisualStyleBackColor = false;
             // 
             // btnTransaction
             // 
@@ -171,7 +153,7 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(386, 45);
+            label1.Location = new Point(381, 20);
             label1.Name = "label1";
             label1.Size = new Size(186, 37);
             label1.TabIndex = 1;
@@ -181,11 +163,11 @@
             // 
             dgvRecent.BackgroundColor = Color.White;
             dgvRecent.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvRecent.Location = new Point(353, 373);
+            dgvRecent.Location = new Point(339, 267);
             dgvRecent.Margin = new Padding(3, 2, 3, 2);
             dgvRecent.Name = "dgvRecent";
             dgvRecent.RowHeadersWidth = 51;
-            dgvRecent.Size = new Size(985, 278);
+            dgvRecent.Size = new Size(985, 287);
             dgvRecent.TabIndex = 9;
             // 
             // btnReload
@@ -193,7 +175,7 @@
             btnReload.BackColor = Color.SteelBlue;
             btnReload.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnReload.ForeColor = Color.White;
-            btnReload.Location = new Point(353, 322);
+            btnReload.Location = new Point(339, 220);
             btnReload.Margin = new Padding(3, 2, 3, 2);
             btnReload.Name = "btnReload";
             btnReload.Size = new Size(118, 43);
@@ -201,14 +183,15 @@
             btnReload.Text = "Reload";
             btnReload.UseVisualStyleBackColor = false;
             // 
-            // panel2
+            // label3
             // 
-            panel2.BackColor = Color.OrangeRed;
-            panel2.Controls.Add(lblSalesToday);
-            panel2.Location = new Point(545, 95);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(207, 111);
-            panel2.TabIndex = 11;
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI Semibold", 14.25F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
+            label3.Location = new Point(390, 57);
+            label3.Name = "label3";
+            label3.Size = new Size(167, 25);
+            label3.TabIndex = 13;
+            label3.Text = "Welcome Cashier!";
             // 
             // lblSalesToday
             // 
@@ -222,35 +205,14 @@
             lblSalesToday.Text = "Sales Today";
             lblSalesToday.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // panel3
+            // panel2
             // 
-            panel3.BackColor = Color.OrangeRed;
-            panel3.Controls.Add(lblTransactions);
-            panel3.Location = new Point(862, 95);
-            panel3.Name = "panel3";
-            panel3.Size = new Size(207, 111);
-            panel3.TabIndex = 12;
-            // 
-            // lblTransactions
-            // 
-            lblTransactions.AutoSize = true;
-            lblTransactions.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTransactions.ForeColor = Color.White;
-            lblTransactions.Location = new Point(20, 16);
-            lblTransactions.Name = "lblTransactions";
-            lblTransactions.Size = new Size(123, 25);
-            lblTransactions.TabIndex = 2;
-            lblTransactions.Text = "Transactions";
-            lblTransactions.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // panel4
-            // 
-            panel4.BackColor = Color.OrangeRed;
-            panel4.Controls.Add(lblItemsSold);
-            panel4.Location = new Point(545, 220);
-            panel4.Name = "panel4";
-            panel4.Size = new Size(207, 111);
-            panel4.TabIndex = 12;
+            panel2.BackColor = Color.OrangeRed;
+            panel2.Controls.Add(lblSalesToday);
+            panel2.Location = new Point(445, 95);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(207, 111);
+            panel2.TabIndex = 11;
             // 
             // lblItemsSold
             // 
@@ -264,26 +226,35 @@
             lblItemsSold.Text = "Item Sold";
             lblItemsSold.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // panel5
+            // panel4
             // 
-            panel5.BackColor = Color.OrangeRed;
-            panel5.Controls.Add(lblLowStock);
-            panel5.Location = new Point(862, 220);
-            panel5.Name = "panel5";
-            panel5.Size = new Size(207, 111);
-            panel5.TabIndex = 12;
+            panel4.BackColor = Color.OrangeRed;
+            panel4.Controls.Add(lblItemsSold);
+            panel4.Location = new Point(931, 95);
+            panel4.Name = "panel4";
+            panel4.Size = new Size(207, 111);
+            panel4.TabIndex = 12;
             // 
-            // lblLowStock
+            // lblTransactions
             // 
-            lblLowStock.AutoSize = true;
-            lblLowStock.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblLowStock.ForeColor = Color.White;
-            lblLowStock.Location = new Point(39, 22);
-            lblLowStock.Name = "lblLowStock";
-            lblLowStock.Size = new Size(104, 25);
-            lblLowStock.TabIndex = 3;
-            lblLowStock.Text = "Low Stock";
-            lblLowStock.TextAlign = ContentAlignment.MiddleCenter;
+            lblTransactions.AutoSize = true;
+            lblTransactions.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTransactions.ForeColor = Color.White;
+            lblTransactions.Location = new Point(20, 16);
+            lblTransactions.Name = "lblTransactions";
+            lblTransactions.Size = new Size(123, 25);
+            lblTransactions.TabIndex = 2;
+            lblTransactions.Text = "Transactions";
+            lblTransactions.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // panel3
+            // 
+            panel3.BackColor = Color.OrangeRed;
+            panel3.Controls.Add(lblTransactions);
+            panel3.Location = new Point(691, 95);
+            panel3.Name = "panel3";
+            panel3.Size = new Size(207, 111);
+            panel3.TabIndex = 12;
             // 
             // CashierDashboard
             // 
@@ -291,7 +262,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(255, 192, 128);
             ClientSize = new Size(1350, 729);
-            Controls.Add(panel5);
+            Controls.Add(label3);
             Controls.Add(panel4);
             Controls.Add(panel3);
             Controls.Add(panel2);
@@ -308,12 +279,10 @@
             ((System.ComponentModel.ISupportInitialize)dgvRecent).EndInit();
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
-            panel3.ResumeLayout(false);
-            panel3.PerformLayout();
             panel4.ResumeLayout(false);
             panel4.PerformLayout();
-            panel5.ResumeLayout(false);
-            panel5.PerformLayout();
+            panel3.ResumeLayout(false);
+            panel3.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -324,20 +293,18 @@
         private Label label2;
         private Button btnLogout;
         private Button btnProfile;
-        private Button btnStockInquiry;
         private Button btnTransaction;
         private Button btnPOS;
         private Button btnDashboard;
         private Label label1;
         private DataGridView dgvRecent;
         private Button btnReload;
-        private Panel panel2;
+        private Label label3;
         private Label lblSalesToday;
-        private Panel panel3;
-        private Panel panel4;
-        private Panel panel5;
-        private Label lblTransactions;
+        private Panel panel2;
         private Label lblItemsSold;
-        private Label lblLowStock;
+        private Panel panel4;
+        private Label lblTransactions;
+        private Panel panel3;
     }
 }

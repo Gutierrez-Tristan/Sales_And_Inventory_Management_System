@@ -23,8 +23,15 @@ namespace SAIMS.UI
             btnCancel.Click += (s, e) => HideForm();
             dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
             txtPhone.KeyPress += txtPhone_KeyPress;
-        }
 
+            dgvSuppliers.DataSourceChanged += (s, e) => UpdateActiveCount();   // refreshes after add, edit, delete, refresh
+            UpdateActiveCount();
+        }
+        private void UpdateActiveCount()
+        {
+            int active = new SupplierController().GetAll("").Count(s => s.IsActive);
+            lblActiveCount.Text = active.ToString();
+        }
         // ---------- Grid ----------
         private void SetupGrid()
         {
@@ -148,13 +155,6 @@ namespace SAIMS.UI
                 e.Handled = true;
         }
 
-        private void btnSupplierProduct_Click(object sender, EventArgs e)
-        {
-            frmSupplierProduct supplierProduct = new frmSupplierProduct();
-            supplierProduct.Show();
-            this.Hide();
-        }
-
         private void btnDashboard_Click(object sender, EventArgs e)
         {
             frmAdminDashboard adminDashboard = new frmAdminDashboard();
@@ -172,6 +172,20 @@ namespace SAIMS.UI
         private void btnLogout_Click(object sender, EventArgs e)
         {
             SessionHelper.Logout(this);
+        }
+
+        private void btnCategories_Click(object sender, EventArgs e)
+        {
+            frmCategories categories = new frmCategories();
+            categories.Show();
+            this.Hide();
+        }
+
+        private void btnTransactions_Click(object sender, EventArgs e)
+        {
+            frmAdminTransactions adminTransactions = new frmAdminTransactions();
+            adminTransactions.Show();
+            this.Hide();
         }
     }
 }

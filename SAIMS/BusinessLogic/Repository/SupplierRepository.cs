@@ -9,11 +9,12 @@ namespace SAIMS.BusinessLogic.Repository
 
         public List<SupplierModel> GetAll(string? search = null)
         {
+            // ItemCount = how many store products come from this supplier
             const string sql = @"
                 SELECT s.SupplierID, s.Name, s.Email, s.Phone, s.Address, s.IsActive,
-                       COUNT(sp.SupplierProductID) AS ItemCount
+                       COUNT(p.ProductID) AS ItemCount
                 FROM tblSuppliers s
-                LEFT JOIN tblSupplierProduct sp ON sp.SupplierID = s.SupplierID
+                LEFT JOIN tblProduct p ON p.SupplierID = s.SupplierID
                 WHERE (@search IS NULL
                        OR s.Name    LIKE '%' + @search + '%'
                        OR s.Email   LIKE '%' + @search + '%'
@@ -98,11 +99,14 @@ namespace SAIMS.BusinessLogic.Repository
             return cmd.ExecuteNonQuery() > 0;
         }
 
+        // True when the supplier is already used by a product or a purchase,
+        // so it should be deactivated instead of deleted
         public bool HasProducts(int id)
         {
             using var conn = new SqlConnection(ConnStr);
             using var cmd = new SqlCommand(
-                "SELECT COUNT(*) FROM tblSupplierProduct WHERE SupplierID=@id", conn);
+                @"SELECT (SELECT COUNT(*) FROM tblProduct  WHERE SupplierID=@id)
+                       + (SELECT COUNT(*) FROM tblPurchase WHERE SupplierID=@id)", conn);
             cmd.Parameters.AddWithValue("@id", id);
             conn.Open();
             return (int)cmd.ExecuteScalar() > 0;

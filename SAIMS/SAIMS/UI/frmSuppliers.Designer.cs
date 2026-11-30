@@ -30,12 +30,13 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSuppliers));
             panel2 = new Panel();
+            btnTransactions = new Button();
+            btnCategories = new Button();
             pictureBox1 = new PictureBox();
             label2 = new Label();
             btnLogout = new Button();
             btnProducts = new Button();
             btnSuppliers = new Button();
-            btnSupplierProduct = new Button();
             btnDashboard = new Button();
             label1 = new Label();
             btnAddNew = new Button();
@@ -56,22 +57,27 @@
             label5 = new Label();
             label4 = new Label();
             lblFormTitle = new Label();
+            panel1 = new Panel();
+            label3 = new Label();
+            lblActiveCount = new Label();
             panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvSuppliers).BeginInit();
             pnlSupplierForm.SuspendLayout();
             panel3.SuspendLayout();
+            panel1.SuspendLayout();
             SuspendLayout();
             // 
             // panel2
             // 
             panel2.BackColor = Color.OrangeRed;
+            panel2.Controls.Add(btnTransactions);
+            panel2.Controls.Add(btnCategories);
             panel2.Controls.Add(pictureBox1);
             panel2.Controls.Add(label2);
             panel2.Controls.Add(btnLogout);
             panel2.Controls.Add(btnProducts);
             panel2.Controls.Add(btnSuppliers);
-            panel2.Controls.Add(btnSupplierProduct);
             panel2.Controls.Add(btnDashboard);
             panel2.Dock = DockStyle.Left;
             panel2.ForeColor = Color.White;
@@ -80,6 +86,34 @@
             panel2.Name = "panel2";
             panel2.Size = new Size(319, 729);
             panel2.TabIndex = 2;
+            // 
+            // btnTransactions
+            // 
+            btnTransactions.BackColor = Color.OrangeRed;
+            btnTransactions.FlatStyle = FlatStyle.Flat;
+            btnTransactions.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
+            btnTransactions.Location = new Point(39, 405);
+            btnTransactions.Margin = new Padding(3, 2, 3, 2);
+            btnTransactions.Name = "btnTransactions";
+            btnTransactions.Size = new Size(245, 47);
+            btnTransactions.TabIndex = 10;
+            btnTransactions.Text = "TRANSACTIONS";
+            btnTransactions.UseVisualStyleBackColor = false;
+            btnTransactions.Click += btnTransactions_Click;
+            // 
+            // btnCategories
+            // 
+            btnCategories.BackColor = Color.OrangeRed;
+            btnCategories.FlatStyle = FlatStyle.Flat;
+            btnCategories.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
+            btnCategories.Location = new Point(39, 303);
+            btnCategories.Margin = new Padding(3, 2, 3, 2);
+            btnCategories.Name = "btnCategories";
+            btnCategories.Size = new Size(245, 47);
+            btnCategories.TabIndex = 9;
+            btnCategories.Text = "CATEGORIES";
+            btnCategories.UseVisualStyleBackColor = false;
+            btnCategories.Click += btnCategories_Click;
             // 
             // pictureBox1
             // 
@@ -107,7 +141,7 @@
             btnLogout.BackColor = Color.OrangeRed;
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
-            btnLogout.Location = new Point(39, 405);
+            btnLogout.Location = new Point(39, 456);
             btnLogout.Margin = new Padding(3, 2, 3, 2);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(245, 47);
@@ -126,7 +160,7 @@
             btnProducts.Name = "btnProducts";
             btnProducts.Size = new Size(245, 47);
             btnProducts.TabIndex = 3;
-            btnProducts.Text = "PRODUCT MANAGEMENT";
+            btnProducts.Text = "PRODUCT INVENTORY";
             btnProducts.UseVisualStyleBackColor = false;
             btnProducts.Click += btnProducts_Click;
             // 
@@ -142,21 +176,6 @@
             btnSuppliers.TabIndex = 2;
             btnSuppliers.Text = "SUPPLIERS";
             btnSuppliers.UseVisualStyleBackColor = false;
-            // 
-            // btnSupplierProduct
-            // 
-            btnSupplierProduct.BackColor = Color.OrangeRed;
-            btnSupplierProduct.FlatStyle = FlatStyle.Flat;
-            btnSupplierProduct.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
-            btnSupplierProduct.ForeColor = Color.White;
-            btnSupplierProduct.Location = new Point(39, 303);
-            btnSupplierProduct.Margin = new Padding(3, 2, 3, 2);
-            btnSupplierProduct.Name = "btnSupplierProduct";
-            btnSupplierProduct.Size = new Size(245, 47);
-            btnSupplierProduct.TabIndex = 1;
-            btnSupplierProduct.Text = "SUPPLIER'S PRODUCTS";
-            btnSupplierProduct.UseVisualStyleBackColor = false;
-            btnSupplierProduct.Click += btnSupplierProduct_Click;
             // 
             // btnDashboard
             // 
@@ -176,7 +195,7 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(355, 22);
+            label1.Location = new Point(343, 22);
             label1.Name = "label1";
             label1.Size = new Size(362, 37);
             label1.TabIndex = 3;
@@ -187,7 +206,7 @@
             btnAddNew.BackColor = Color.Lime;
             btnAddNew.FlatStyle = FlatStyle.Flat;
             btnAddNew.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnAddNew.Location = new Point(364, 109);
+            btnAddNew.Location = new Point(343, 166);
             btnAddNew.Name = "btnAddNew";
             btnAddNew.Size = new Size(108, 29);
             btnAddNew.TabIndex = 4;
@@ -199,7 +218,7 @@
             btnRefresh.BackColor = Color.FromArgb(128, 128, 255);
             btnRefresh.FlatStyle = FlatStyle.Flat;
             btnRefresh.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnRefresh.Location = new Point(800, 109);
+            btnRefresh.Location = new Point(856, 167);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new Size(108, 29);
             btnRefresh.TabIndex = 5;
@@ -209,7 +228,7 @@
             // txtSearch
             // 
             txtSearch.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtSearch.Location = new Point(914, 109);
+            txtSearch.Location = new Point(970, 166);
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(342, 29);
             txtSearch.TabIndex = 6;
@@ -218,9 +237,9 @@
             // 
             dgvSuppliers.BackgroundColor = Color.White;
             dgvSuppliers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSuppliers.Location = new Point(343, 167);
+            dgvSuppliers.Location = new Point(343, 201);
             dgvSuppliers.Name = "dgvSuppliers";
-            dgvSuppliers.Size = new Size(892, 447);
+            dgvSuppliers.Size = new Size(969, 413);
             dgvSuppliers.TabIndex = 7;
             // 
             // pnlSupplierForm
@@ -228,7 +247,7 @@
             pnlSupplierForm.BackColor = Color.OrangeRed;
             pnlSupplierForm.BackgroundImageLayout = ImageLayout.None;
             pnlSupplierForm.Controls.Add(panel3);
-            pnlSupplierForm.Location = new Point(657, 186);
+            pnlSupplierForm.Location = new Point(681, 230);
             pnlSupplierForm.Name = "pnlSupplierForm";
             pnlSupplierForm.Size = new Size(306, 384);
             pnlSupplierForm.TabIndex = 8;
@@ -367,12 +386,43 @@
             lblFormTitle.TabIndex = 0;
             lblFormTitle.Text = "ADD SUPPLIER";
             // 
+            // panel1
+            // 
+            panel1.BackColor = Color.White;
+            panel1.Controls.Add(lblActiveCount);
+            panel1.Controls.Add(label3);
+            panel1.Location = new Point(343, 71);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(362, 78);
+            panel1.TabIndex = 9;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label3.Location = new Point(96, 10);
+            label3.Name = "label3";
+            label3.Size = new Size(154, 25);
+            label3.TabIndex = 0;
+            label3.Text = "Active Suppliers";
+            // 
+            // lblActiveCount
+            // 
+            lblActiveCount.AutoSize = true;
+            lblActiveCount.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblActiveCount.Location = new Point(158, 38);
+            lblActiveCount.Name = "lblActiveCount";
+            lblActiveCount.Size = new Size(23, 25);
+            lblActiveCount.TabIndex = 1;
+            lblActiveCount.Text = "0";
+            // 
             // frmSuppliers
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(255, 192, 128);
             ClientSize = new Size(1350, 729);
+            Controls.Add(panel1);
             Controls.Add(pnlSupplierForm);
             Controls.Add(dgvSuppliers);
             Controls.Add(txtSearch);
@@ -391,6 +441,8 @@
             pnlSupplierForm.ResumeLayout(false);
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -403,7 +455,6 @@
         private Button btnLogout;
         private Button btnProducts;
         private Button btnSuppliers;
-        private Button btnSupplierProduct;
         private Button btnDashboard;
         private Label label1;
         private Button btnAddNew;
@@ -424,5 +475,10 @@
         private Button btnSave;
         private TextBox txtAddress;
         private CheckBox chkActive;
+        private Button btnCategories;
+        private Button btnTransactions;
+        private Panel panel1;
+        private Label label3;
+        private Label lblActiveCount;
     }
 }

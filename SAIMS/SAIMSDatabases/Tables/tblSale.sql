@@ -10,4 +10,6 @@
     [ChangeAmount] DECIMAL(12,2) NOT NULL,
     [VatRate]      DECIMAL(5,4)  NOT NULL DEFAULT 0,
     [VatAmount]    DECIMAL(12,2) NOT NULL DEFAULT 0,
+    [DiscountType]  NVARCHAR(20) NOT NULL DEFAULT 'None',
+    [PaymentMethod] NVARCHAR(30) NOT NULL DEFAULT 'Cash',
 );

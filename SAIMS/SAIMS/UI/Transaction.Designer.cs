@@ -30,7 +30,6 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Transaction));
             panel1 = new Panel();
-            btnStockInquiry = new Button();
             btnLogout = new Button();
             btnTransaction = new Button();
             btnPOS = new Button();
@@ -50,7 +49,6 @@
             // panel1
             // 
             panel1.BackColor = Color.OrangeRed;
-            panel1.Controls.Add(btnStockInquiry);
             panel1.Controls.Add(btnLogout);
             panel1.Controls.Add(btnTransaction);
             panel1.Controls.Add(btnPOS);
@@ -62,28 +60,13 @@
             panel1.Size = new Size(319, 742);
             panel1.TabIndex = 1;
             // 
-            // btnStockInquiry
-            // 
-            btnStockInquiry.BackColor = Color.OrangeRed;
-            btnStockInquiry.FlatStyle = FlatStyle.Flat;
-            btnStockInquiry.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
-            btnStockInquiry.ForeColor = Color.White;
-            btnStockInquiry.Location = new Point(36, 399);
-            btnStockInquiry.Margin = new Padding(3, 2, 3, 2);
-            btnStockInquiry.Name = "btnStockInquiry";
-            btnStockInquiry.Size = new Size(245, 47);
-            btnStockInquiry.TabIndex = 23;
-            btnStockInquiry.Text = "STOCK INQUIRY";
-            btnStockInquiry.UseVisualStyleBackColor = false;
-            btnStockInquiry.Click += btnStockInquiry_Click_1;
-            // 
             // btnLogout
             // 
             btnLogout.BackColor = Color.OrangeRed;
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold);
             btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(36, 450);
+            btnLogout.Location = new Point(36, 399);
             btnLogout.Margin = new Padding(3, 2, 3, 2);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(245, 47);
@@ -248,6 +231,5 @@
         private Label label1;
         private Button btnViewReceipt;
         private Button btnRefresh;
-        private Button btnStockInquiry;
     }
 }

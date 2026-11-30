@@ -19,16 +19,21 @@ namespace SAIMS.UI
         public POS()
         {
             InitializeComponent();
+            SessionHelper.RequireRole(this, "Cashier");
 
             numQty.Minimum = 1;
             numQty.Maximum = 10000;
             numQty.Value = 1;
 
             txtSubtotal.ReadOnly = true;
+            txtDiscount.ReadOnly = true;     // shows the computed discount amount
             txtVat.ReadOnly = true;
             txtTotal.ReadOnly = true;
             txtPayTotal.ReadOnly = true;
             txtPayChange.ReadOnly = true;
+
+            // unit: Piece / Box (needs a ComboBox named cboUnit in the designer)
+            cboUnit.DropDownStyle = ComboBoxStyle.DropDownList;
 
             // discount type: None / Senior Citizen / PWD
             cboDiscount.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -50,6 +55,7 @@ namespace SAIMS.UI
             txtSearch.TextChanged += (s, e) => LoadProducts();
             btnAddToCart.Click += (s, e) => AddToCart();
             dgvProducts.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) AddToCart(); };
+            dgvProducts.SelectionChanged += (s, e) => LoadUnits();     // NEW
             btnRemoveItem.Click += btnRemoveItem_Click;
             btnClear.Click += btnClear_Click;
             btnCheckout.Click += btnCheckout_Click;
@@ -61,6 +67,8 @@ namespace SAIMS.UI
             txtPayAmount.KeyPress += MoneyOnly;
             btnPayConfirm.Click += btnPayConfirm_Click;
             btnPayCancel.Click += (s, e) => ClosePayment();
+
+            LoadUnits();    // NEW: fill the unit box for the first product
         }
 
         // =============== GRIDS ===============
@@ -77,16 +85,17 @@ namespace SAIMS.UI
                 dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             }
 
-            // Products
+            // Products (stock is in pieces; price is the piece price)
             AddText(dgvProducts, "ItemName", "Product", 200);
             AddText(dgvProducts, "CategoryName", "Category", 110);
-            AddText(dgvProducts, "SellingPrice", "Price", 80, "N2");
-            AddText(dgvProducts, "Stock", "In Stock", 70);
+            AddText(dgvProducts, "SellingPrice", "Price (pc)", 80, "N2");
+            AddText(dgvProducts, "Stock", "In Stock (pcs)", 80);
 
             // Cart
-            AddText(dgvCart, "ItemName", "Item", 200);
+            AddText(dgvCart, "ItemName", "Item", 180);
+            AddText(dgvCart, "UnitName", "Unit", 60);            // NEW
             AddText(dgvCart, "UnitPrice", "Price", 80, "N2");
-            AddText(dgvCart, "Quantity", "Qty", 60);
+            AddText(dgvCart, "Quantity", "Qty", 50);
             AddText(dgvCart, "LineTotal", "Amount", 90, "N2");
             dgvCart.DataSource = _cart;
         }
@@ -104,25 +113,41 @@ namespace SAIMS.UI
             dgvProducts.DataSource = new BindingList<ProductModel>(
                 _productController.GetForSale(txtSearch.Text));
 
+        // NEW: show the units (Piece, Box...) of the selected product
+        private void LoadUnits()
+        {
+            if (dgvProducts.CurrentRow?.DataBoundItem is not ProductModel p)
+            {
+                cboUnit.DataSource = null;
+                return;
+            }
+            cboUnit.DataSource = _productController.GetUnits(p.ProductID);
+        }
+
         // =============== CART ===============
         private void AddToCart()
         {
-            if (dgvProducts.CurrentRow?.DataBoundItem is not ProductModel p)
+            if (dgvProducts.CurrentRow?.DataBoundItem is not ProductModel p ||
+                cboUnit.SelectedItem is not ProductUnitModel u)
             {
                 MessageBox.Show("Select a product first.", "POS");
                 return;
             }
 
             int qty = (int)numQty.Value;
-            var line = _cart.FirstOrDefault(c => c.ProductID == p.ProductID);
-            int inCart = line?.Quantity ?? 0;
+            int piecesNeeded = qty * u.PiecesPerUnit;
 
-            if (inCart + qty > p.Stock)
+            // Stock is in pieces. Count every unit of this product already in the cart.
+            int piecesInCart = _cart.Where(c => c.ProductID == p.ProductID).Sum(c => c.PiecesSold);
+
+            if (piecesInCart + piecesNeeded > p.Stock)
             {
-                MessageBox.Show($"Only {p.Stock} in stock ({inCart} already in the cart).",
+                MessageBox.Show($"Only {p.Stock} pcs in stock ({piecesInCart} pcs already in the cart).",
                                 "Not enough stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
+            var line = _cart.FirstOrDefault(c => c.ProductID == p.ProductID && c.UnitName == u.UnitName);
 
             if (line == null)
             {
@@ -130,7 +155,9 @@ namespace SAIMS.UI
                 {
                     ProductID = p.ProductID,
                     ItemName = p.ItemName,
-                    UnitPrice = p.SellingPrice,
+                    UnitName = u.UnitName,
+                    PiecesPerUnit = u.PiecesPerUnit,
+                    UnitPrice = u.Price,
                     Quantity = qty
                 });
             }
@@ -167,16 +194,16 @@ namespace SAIMS.UI
         private string SelectedDiscountType => cboDiscount.SelectedItem?.ToString() ?? "None";
         private string SelectedPayMethod => cboPayMethod.SelectedItem?.ToString() ?? "Cash";
 
+        // Prices already include VAT (see SaleCalculator)
         private void RecalcTotals()
         {
             decimal subtotal = _cart.Sum(c => c.LineTotal);
-            string type = SelectedDiscountType;
-            decimal discount = SaleCalculator.DiscountFor(subtotal, type);
-            var t = SaleCalculator.Compute(subtotal, discount, SaleCalculator.VatRateFor(type));
+            var t = SaleCalculator.Compute(subtotal, SelectedDiscountType);
 
             _total = t.Total;
-            txtSubtotal.Text = subtotal.ToString("N2");
-            txtVat.Text = t.Vat.ToString("N2");
+            txtSubtotal.Text = t.Subtotal.ToString("N2");
+            txtDiscount.Text = (t.VatRemoved + t.Discount).ToString("N2");   // everything taken off the subtotal
+            txtVat.Text = t.Vat.ToString("N2");                              // VAT that is inside the total
             txtTotal.Text = _total.ToString("N2");
         }
 
@@ -289,6 +316,7 @@ namespace SAIMS.UI
             dgvProducts.Enabled = !busy;
             dgvCart.Enabled = !busy;
             numQty.Enabled = !busy;
+            cboUnit.Enabled = !busy;          // NEW
             btnAddToCart.Enabled = !busy;
             btnRemoveItem.Enabled = !busy;
             btnClear.Enabled = !busy;
@@ -310,14 +338,6 @@ namespace SAIMS.UI
             frmCashierDashboard.Show();
             this.Hide();
         }
-
-        private void btnStockInquiry_Click(object sender, EventArgs e)
-        {
-            StockInquiry frmStockInquiry = new StockInquiry();
-            frmStockInquiry.Show();
-            this.Hide();
-        }
-
         private void btnTransaction_Click(object sender, EventArgs e)
         {
             Transaction frmTransaction = new Transaction();

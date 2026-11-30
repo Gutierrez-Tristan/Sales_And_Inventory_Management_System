@@ -62,16 +62,19 @@ namespace SAIMS.UI
             }
         }
 
+        // Short unit name for the receipt: "Piece" becomes "pc", the others stay the same
+        private static string UnitLabel(string unitName) =>
+            string.Equals(unitName, "Piece", StringComparison.OrdinalIgnoreCase) ? "pc" : unitName;
+
         // Draws the receipt. Pass g = null to only measure it. Returns the final height.
         // Units are 1/100 inch, which is what printers use.
         private static float Draw(Graphics? g, SaleModel sale, int saleId, DateTime date, string cashier)
         {
-            // ----- totals (same formula as the POS and the controller) -----
+            // ----- values for the totals (printed from what was saved with the sale) -----
             decimal subtotal = sale.Items.Sum(i => i.UnitPrice * i.Quantity);
-            var t = SaleCalculator.Compute(subtotal, sale.Discount, sale.VatRate);
-            decimal total = t.Total;
             bool exempt = SaleCalculator.IsVatExempt(sale.DiscountType);
-            string discLabel = exempt ? $"Discount ({sale.DiscountType} 20%)" : "Discount";
+            decimal vatRemoved = exempt ? subtotal - sale.Discount - sale.Total : 0;   // VAT taken out of the price
+            string discLabel = $"Discount ({sale.DiscountType} 20%)";
             string payMethod = string.IsNullOrWhiteSpace(sale.PaymentMethod) ? "Cash" : sale.PaymentMethod;
 
             const float L = 10, CW = 295;   // left margin, content width
@@ -155,35 +158,40 @@ namespace SAIMS.UI
             Pair("Cashier", cashier, fBody);
             Dash();
 
-            // ----- items -----
-            Put("ITEM", fBold, StringAlignment.Near, 14, L, 165);
-            Put("QTY", fBold, StringAlignment.Center, 14, 175, 40);
+            // ----- items (QTY now shows the unit, for example "2 Box" or "5 pc") -----
+            Put("ITEM", fBold, StringAlignment.Near, 14, L, 150);
+            Put("QTY", fBold, StringAlignment.Center, 14, 160, 55);
             Put("AMOUNT", fBold, StringAlignment.Far, 14, 215, 90);
             y += 16;
 
             foreach (var i in sale.Items)
             {
-                Put(i.ItemName, fBody, StringAlignment.Near, 14, L, 165);
-                Put(i.Quantity.ToString(), fBody, StringAlignment.Center, 14, 175, 40);
+                Put(i.ItemName, fBody, StringAlignment.Near, 14, L, 150);
+                Put($"{i.Quantity} {UnitLabel(i.UnitName)}", fBody, StringAlignment.Center, 14, 160, 55);
                 Put((i.UnitPrice * i.Quantity).ToString("N2"), fBody, StringAlignment.Far, 14, 215, 90);
                 y += 14;
 
                 if (i.Quantity > 1)
                 {
-                    Put($"  @ {i.UnitPrice:N2}", fSmall, StringAlignment.Near, 12, L, CW, Brushes.Gray);
+                    Put($"  @ {i.UnitPrice:N2} / {UnitLabel(i.UnitName)}", fSmall,
+                        StringAlignment.Near, 12, L, CW, Brushes.Gray);
                     y += 12;
                 }
             }
             Dash();
 
-            // ----- totals -----
+            // ----- totals (prices already include VAT) -----
             Pair("Subtotal", subtotal.ToString("N2"), fBody);
-            Pair(discLabel, sale.Discount > 0 ? "-" + sale.Discount.ToString("N2") : "0.00", fBody);
-            if (sale.VatRate > 0)
-                Pair($"VAT ({sale.VatRate:P0})", t.Vat.ToString("N2"), fBody);
-            else if (exempt)
-                Pair("VAT", "EXEMPT", fBody);
-            Pair("TOTAL", total.ToString("N2"), fTotal, 22);
+            if (exempt)
+            {
+                Pair("Less: VAT", "-" + vatRemoved.ToString("N2"), fBody);
+                Pair(discLabel, "-" + sale.Discount.ToString("N2"), fBody);
+            }
+            Pair("TOTAL", sale.Total.ToString("N2"), fTotal, 22);
+            if (exempt)
+                Pair("VAT", "EXEMPT", fSmall, 12);
+            else if (sale.VatRate > 0)
+                Pair($"VAT ({sale.VatRate:P0})", sale.VatAmount.ToString("N2"), fSmall, 12);
             Pair("Payment Mode", payMethod, fBody);
             Pair("Amount Paid", sale.AmountPaid.ToString("N2"), fBody);
             Pair("Change", sale.ChangeAmount.ToString("N2"), fBody);
