@@ -7,13 +7,16 @@
     <Compile Update="UI\frmAdminDashboard.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="UI\frmAdminTransactions.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="UI\frmCategories.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="UI\frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="UI\frmProductManagement.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="UI\frmSupplierProduct.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="UI\frmSuppliers.cs">
@@ -23,9 +26,6 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="UI\POS.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Update="UI\StockInquiry.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="UI\Transaction.cs">

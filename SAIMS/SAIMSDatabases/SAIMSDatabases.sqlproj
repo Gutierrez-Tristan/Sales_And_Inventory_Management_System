@@ -62,12 +62,12 @@
   <ItemGroup>
     <Build Include="Tables\Users.sql" />
     <Build Include="Tables\tblSuppliers.sql" />
-    <Build Include="Tables\tblSupplierProduct.sql" />
     <Build Include="Tables\tblCategory.sql" />
     <Build Include="Tables\tblProducts.sql" />
     <Build Include="Tables\tblPurchase.sql" />
     <Build Include="Tables\tblSale.sql" />
     <Build Include="Tables\tblSaleItem.sql" />
+    <Build Include="Tables\tblProductUnit.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\UserScript.sql" />

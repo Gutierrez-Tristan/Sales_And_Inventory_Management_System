@@ -12,6 +12,7 @@ namespace SAIMS.UI
         public Transaction()
         {
             InitializeComponent();
+            SessionHelper.RequireRole(this, "Cashier");
 
             SetupGrid();
             LoadTransactions();
@@ -52,6 +53,7 @@ namespace SAIMS.UI
             dgvTransactions.Columns.Add(col);
         }
 
+        // The controller only returns this cashier's own recent sales
         private void LoadTransactions()
         {
             dgvTransactions.DataSource = new BindingList<SaleSummaryModel>(
@@ -96,12 +98,6 @@ namespace SAIMS.UI
         {
             POS frmPOS = new POS();
             frmPOS.Show();
-            this.Hide();
-        }
-        private void btnStockInquiry_Click_1(object sender, EventArgs e)
-        {
-            StockInquiry frmStockInquiry = new StockInquiry();
-            frmStockInquiry.Show();
             this.Hide();
         }
 

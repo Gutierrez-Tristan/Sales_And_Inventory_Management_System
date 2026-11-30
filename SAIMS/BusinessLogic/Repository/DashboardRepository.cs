@@ -14,11 +14,17 @@ namespace SAIMS.BusinessLogic.Repository
                     (SELECT COUNT(*) FROM tblSuppliers WHERE IsActive = 1)        AS ActiveSuppliers,
                     (SELECT COUNT(*) FROM tblProduct)                             AS ProductsInStore,
                     (SELECT COUNT(*) FROM tblProduct WHERE Stock <= ReorderLevel) AS LowStockCount,
-                    ISNULL((SELECT SUM(Stock * CostPrice) FROM tblProduct), 0)    AS InventoryValue";
+                    ISNULL((SELECT SUM(Stock * CostPrice) FROM tblProduct), 0)    AS InventoryValue,
+                    ISNULL((SELECT SUM(Total) FROM tblSale
+                            WHERE SaleDate >= @start AND SaleDate < @end), 0)     AS SalesToday,
+                    (SELECT COUNT(*) FROM tblSale
+                            WHERE SaleDate >= @start AND SaleDate < @end)         AS TransactionsToday";
 
             var summary = new DashboardSummaryModel();
             using var conn = new SqlConnection(ConnStr);
             using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@start", DateTime.Today);
+            cmd.Parameters.AddWithValue("@end", DateTime.Today.AddDays(1));
             conn.Open();
             using var r = cmd.ExecuteReader();
             if (r.Read())
@@ -27,6 +33,8 @@ namespace SAIMS.BusinessLogic.Repository
                 summary.ProductsInStore = r.GetInt32(1);
                 summary.LowStockCount = r.GetInt32(2);
                 summary.InventoryValue = r.GetDecimal(3);
+                summary.SalesToday = r.GetDecimal(4);
+                summary.TransactionsToday = r.GetInt32(5);
             }
             return summary;
         }
@@ -35,11 +43,10 @@ namespace SAIMS.BusinessLogic.Repository
         public List<ProductModel> GetLowStock(int top)
         {
             const string sql = @"
-                SELECT TOP (@top) sp.ItemName, p.Stock, p.ReorderLevel
+                SELECT TOP (@top) p.ItemName, p.Stock, p.ReorderLevel
                 FROM tblProduct p
-                JOIN tblSupplierProduct sp ON sp.SupplierProductID = p.SupplierProductID
                 WHERE p.Stock <= p.ReorderLevel
-                ORDER BY (p.Stock - p.ReorderLevel), sp.ItemName";
+                ORDER BY (p.Stock - p.ReorderLevel), p.ItemName";
 
             var list = new List<ProductModel>();
             using var conn = new SqlConnection(ConnStr);
@@ -63,10 +70,9 @@ namespace SAIMS.BusinessLogic.Repository
         public List<RecentStockModel> GetRecentStocks(int top)
         {
             const string sql = @"
-                SELECT TOP (@top) pu.PurchaseDate, sp.ItemName, pu.Quantity
+                SELECT TOP (@top) pu.PurchaseDate, p.ItemName, pu.Quantity
                 FROM tblPurchase pu
-                JOIN tblProduct p          ON p.ProductID = pu.ProductID
-                JOIN tblSupplierProduct sp ON sp.SupplierProductID = p.SupplierProductID
+                JOIN tblProduct p ON p.ProductID = pu.ProductID
                 ORDER BY pu.PurchaseDate DESC, pu.PurchaseID DESC";
 
             var list = new List<RecentStockModel>();
@@ -86,6 +92,7 @@ namespace SAIMS.BusinessLogic.Repository
             }
             return list;
         }
+
         // Numbers for one cashier, for today
         public CashierSummaryModel GetCashierSummary(int cashierId)
         {

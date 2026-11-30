@@ -11,6 +11,7 @@ namespace SAIMS.UI
         public CashierDashboard()
         {
             InitializeComponent();
+            SessionHelper.RequireRole(this, "Cashier");
 
             SetupGrid();
             LoadDashboard();
@@ -48,6 +49,8 @@ namespace SAIMS.UI
         }
 
         // =============== LOAD ===============
+        // Everything here belongs to the logged-in cashier only.
+        // A card you deleted in the Designer is simply skipped.
         private void LoadDashboard()
         {
             int cashierId = (int)(UserSession.Current?.Id ?? 0);
@@ -55,10 +58,10 @@ namespace SAIMS.UI
             try
             {
                 var s = _controller.GetCashierSummary(cashierId);
-                SetCard(lblSalesToday, "SALES TODAY", s.SalesToday.ToString("N2"));
-                SetCard(lblTransactions, "TRANSACTIONS", s.TransactionsToday.ToString());
-                SetCard(lblItemsSold, "ITEMS SOLD", s.ItemsSold.ToString());
-                SetCard(lblLowStock, "LOW STOCK", s.LowStockCount.ToString());
+                SetCard("lblSalesToday", "SALES TODAY", s.SalesToday.ToString("N2"));
+                SetCard("lblTransactions", "TRANSACTIONS", s.TransactionsToday.ToString());
+                SetCard("lblItemsSold", "ITEMS SOLD", s.ItemsSold.ToString());
+                SetCard("lblLowStock", "LOW STOCK", s.LowStockCount.ToString());
 
                 dgvRecent.DataSource = new BindingList<SaleSummaryModel>(
                     _controller.GetTodaySales(cashierId));
@@ -70,8 +73,11 @@ namespace SAIMS.UI
         }
 
         // each card shows a title on the first line and the number below it
-        private static void SetCard(Label card, string title, string value) =>
-            card.Text = title + Environment.NewLine + value;
+        private void SetCard(string labelName, string title, string value)
+        {
+            if (Controls.Find(labelName, true).FirstOrDefault() is Label card)
+                card.Text = title + Environment.NewLine + value;
+        }
 
         private void btnPOS_Click(object sender, EventArgs e)
         {
