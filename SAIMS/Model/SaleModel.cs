@@ -13,6 +13,7 @@
         public decimal VatAmount { get; set; }
         public string DiscountType { get; set; } = "None";
         public string PaymentMethod { get; set; } = "Cash";
+        public string? ReferenceNo { get; set; }
         public List<SaleItemModel> Items { get; set; } = new();
     }
 }

@@ -23,7 +23,22 @@ namespace SAIMS.BusinessLogic
             if (sale.Items.Any(i => string.IsNullOrWhiteSpace(i.UnitName)))
                 return "A cart item has no unit.";
 
-            // NEW: the unit price and pieces-per-unit are read from the database,
+            // Cash has no reference number; GCash / Card must have one
+            // (the POS fills it in with a system-generated number)
+            if (PaymentTypes.IsCash(sale.PaymentMethod))
+            {
+                sale.ReferenceNo = null;
+            }
+            else
+            {
+                sale.ReferenceNo = sale.ReferenceNo?.Trim();
+                if (string.IsNullOrWhiteSpace(sale.ReferenceNo))
+                    return "The reference number is missing.";
+                if (SaleReferenceStore.Exists(sale.PaymentMethod, sale.ReferenceNo))
+                    return "This reference number was already used.";
+            }
+
+            // The unit price and pieces-per-unit are read from the database,
             // so the UI cannot send a wrong price or a wrong box size.
             string? unitError = _repo.ResolveUnits(sale.Items);
             if (unitError != null) return unitError;
@@ -83,9 +98,12 @@ namespace SAIMS.BusinessLogic
             var sale = _repo.GetSale(saleId);
             if (sale == null) return null;
 
-            if (UserSession.IsAdmin) return sale;
-            if (UserSession.IsCashier && sale.CashierID == CurrentUserId()) return sale;
-            return null;
+            bool allowed = UserSession.IsAdmin ||
+                           (UserSession.IsCashier && sale.CashierID == CurrentUserId());
+            if (!allowed) return null;
+
+            sale.ReferenceNo = SaleReferenceStore.Get(saleId);   // needed for reprints
+            return sale;
         }
     }
 }

@@ -276,7 +276,7 @@
             // 
             chkActive.AutoSize = true;
             chkActive.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            chkActive.Location = new Point(17, 256);
+            chkActive.Location = new Point(12, 256);
             chkActive.Name = "chkActive";
             chkActive.Size = new Size(78, 25);
             chkActive.TabIndex = 11;
@@ -288,7 +288,7 @@
             btnCancel.BackColor = Color.FromArgb(255, 128, 128);
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnCancel.Location = new Point(163, 287);
+            btnCancel.Location = new Point(163, 297);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(83, 30);
             btnCancel.TabIndex = 10;
@@ -300,7 +300,7 @@
             btnSave.BackColor = Color.FromArgb(128, 255, 128);
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnSave.Location = new Point(37, 287);
+            btnSave.Location = new Point(35, 297);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(83, 30);
             btnSave.TabIndex = 9;
@@ -309,9 +309,10 @@
             // 
             // txtAddress
             // 
-            txtAddress.Location = new Point(92, 216);
+            txtAddress.Location = new Point(92, 211);
+            txtAddress.Multiline = true;
             txtAddress.Name = "txtAddress";
-            txtAddress.Size = new Size(154, 23);
+            txtAddress.Size = new Size(154, 39);
             txtAddress.TabIndex = 8;
             // 
             // txtPhone
@@ -340,7 +341,7 @@
             // 
             label7.AutoSize = true;
             label7.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label7.Location = new Point(12, 216);
+            label7.Location = new Point(12, 223);
             label7.Name = "label7";
             label7.Size = new Size(74, 21);
             label7.TabIndex = 4;
