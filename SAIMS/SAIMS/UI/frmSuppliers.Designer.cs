@@ -58,8 +58,8 @@
             label4 = new Label();
             lblFormTitle = new Label();
             panel1 = new Panel();
-            label3 = new Label();
             lblActiveCount = new Label();
+            label3 = new Label();
             panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvSuppliers).BeginInit();
@@ -396,16 +396,6 @@
             panel1.Size = new Size(362, 78);
             panel1.TabIndex = 9;
             // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label3.Location = new Point(96, 10);
-            label3.Name = "label3";
-            label3.Size = new Size(154, 25);
-            label3.TabIndex = 0;
-            label3.Text = "Active Suppliers";
-            // 
             // lblActiveCount
             // 
             lblActiveCount.AutoSize = true;
@@ -415,6 +405,16 @@
             lblActiveCount.Size = new Size(23, 25);
             lblActiveCount.TabIndex = 1;
             lblActiveCount.Text = "0";
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label3.Location = new Point(96, 10);
+            label3.Name = "label3";
+            label3.Size = new Size(154, 25);
+            label3.TabIndex = 0;
+            label3.Text = "Active Suppliers";
             // 
             // frmSuppliers
             // 
@@ -433,7 +433,6 @@
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "frmSuppliers";
-            Text = "frmSuppliers";
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

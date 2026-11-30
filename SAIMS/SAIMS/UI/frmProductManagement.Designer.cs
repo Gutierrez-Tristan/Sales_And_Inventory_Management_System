@@ -58,6 +58,7 @@
             btnDelete = new Button();
             pnlAddProduct = new Panel();
             panel5 = new Panel();
+            txtUnitPrice = new TextBox();
             txtUnitPieces = new TextBox();
             cboUnit = new ComboBox();
             comboBox1 = new ComboBox();
@@ -103,7 +104,6 @@
             txtRsProduct = new TextBox();
             label17 = new Label();
             label16 = new Label();
-            txtUnitPrice = new TextBox();
             panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvMain).BeginInit();
@@ -469,6 +469,14 @@
             panel5.Name = "panel5";
             panel5.Size = new Size(402, 483);
             panel5.TabIndex = 0;
+            // 
+            // txtUnitPrice
+            // 
+            txtUnitPrice.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtUnitPrice.Location = new Point(279, 367);
+            txtUnitPrice.Name = "txtUnitPrice";
+            txtUnitPrice.Size = new Size(105, 29);
+            txtUnitPrice.TabIndex = 28;
             // 
             // txtUnitPieces
             // 
@@ -913,14 +921,6 @@
             label16.TabIndex = 0;
             label16.Text = "RESTOCK";
             // 
-            // txtUnitPrice
-            // 
-            txtUnitPrice.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtUnitPrice.Location = new Point(279, 367);
-            txtUnitPrice.Name = "txtUnitPrice";
-            txtUnitPrice.Size = new Size(105, 29);
-            txtUnitPrice.TabIndex = 28;
-            // 
             // frmProductManagement
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -943,7 +943,6 @@
             Controls.Add(dgvMain);
             Controls.Add(txtSearch);
             Name = "frmProductManagement";
-            Text = "frmProductManagement";
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

@@ -272,7 +272,6 @@
             Controls.Add(panel1);
             Margin = new Padding(3, 2, 3, 2);
             Name = "CashierDashboard";
-            Text = "CashierDashboard";
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

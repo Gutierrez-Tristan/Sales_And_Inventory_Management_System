@@ -560,7 +560,6 @@
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "frmAdminDashboard";
-            Text = "frmAdminDashboard";
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
