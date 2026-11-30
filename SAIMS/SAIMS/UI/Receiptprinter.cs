@@ -19,42 +19,50 @@ namespace SAIMS.UI
         private const bool ThermalPaper = true;     // true = 80 mm roll, false = normal A4/Letter
         private const float ReceiptWidth = 315;     // 80 mm in 1/100 inch
 
+        // Builds the receipt document (does not show anything).
+        // Used by ShowPreview and by the Transaction form.
+        public static PrintDocument CreateDocument(SaleModel sale, int saleId,
+                                                   DateTime date, string cashier)
+        {
+            var doc = new PrintDocument { DocumentName = $"Receipt #{saleId}" };
+
+            if (ThermalPaper)
+            {
+                // 80 mm roll. Height fits the content.
+                int height = (int)Draw(null, sale, saleId, date, cashier) + 20;
+                doc.DefaultPageSettings.PaperSize = new PaperSize("Receipt80mm", (int)ReceiptWidth, height);
+                doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
+            }
+
+            doc.PrintPage += (s, ev) =>
+            {
+                var g = ev.Graphics!;
+
+                // Center the receipt on whatever paper the printer really uses
+                float x = (ev.PageBounds.Width - ReceiptWidth) / 2f - ev.PageSettings.HardMarginX;
+                g.TranslateTransform(Math.Max(x, 0), 0);
+
+                Draw(g, sale, saleId, date, cashier);
+                ev.HasMorePages = false;
+            };
+
+            return doc;
+        }
+
+        // Shows the receipt in the popup form (ReceiptViewer) with Print / Close buttons.
         public static void ShowPreview(IWin32Window owner, SaleModel sale, int saleId,
                                        DateTime date, string cashier)
         {
             try
             {
-                var doc = new PrintDocument();
-
-                if (ThermalPaper)
-                {
-                    // 80 mm roll. Height fits the content.
-                    int height = (int)Draw(null, sale, saleId, date, cashier) + 20;
-                    doc.DefaultPageSettings.PaperSize = new PaperSize("Receipt80mm", (int)ReceiptWidth, height);
-                    doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
-                }
-
-                doc.PrintPage += (s, ev) =>
-                {
-                    var g = ev.Graphics!;
-
-                    // Center the receipt on whatever paper the printer really uses
-                    float x = (ev.PageBounds.Width - ReceiptWidth) / 2f - ev.PageSettings.HardMarginX;
-                    g.TranslateTransform(Math.Max(x, 0), 0);
-
-                    Draw(g, sale, saleId, date, cashier);
-                    ev.HasMorePages = false;
-                };
-
-                using var preview = new PrintPreviewDialog
-                {
-                    Document = doc,
-                    UseAntiAlias = true,
-                    WindowState = FormWindowState.Maximized,
-                    StartPosition = FormStartPosition.CenterScreen,
-                    Text = "Print preview"
-                };
-                preview.ShowDialog(owner);
+                using var doc = CreateDocument(sale, saleId, date, cashier);
+                using var viewer = new ReceiptViewer(doc, $"Receipt - Sale #{saleId}");
+                viewer.ShowDialog(owner);
+            }
+            catch (InvalidPrinterException)
+            {
+                MessageBox.Show("No printer is installed. Add a printer (e.g. Microsoft Print to PDF) to view receipts.",
+                    "Receipt", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -193,6 +201,18 @@ namespace SAIMS.UI
             else if (sale.VatRate > 0)
                 Pair($"VAT ({sale.VatRate:P0})", sale.VatAmount.ToString("N2"), fSmall, 12);
             Pair("Payment Mode", payMethod, fBody);
+            if (!string.IsNullOrWhiteSpace(sale.ReferenceNo))
+            {
+                if (sale.ReferenceNo.Length <= 30)
+                {
+                    Pair("Reference No.", sale.ReferenceNo, fBody);
+                }
+                else      // long numbers get their own line
+                {
+                    Pair("Reference No.", "", fBody);
+                    Pair("", sale.ReferenceNo, fSmall, 12);
+                }
+            }
             Pair("Amount Paid", sale.AmountPaid.ToString("N2"), fBody);
             Pair("Change", sale.ChangeAmount.ToString("N2"), fBody);
             Dash();

@@ -4,6 +4,8 @@ using SAIMS.Model;
 
 namespace SAIMS.UI
 {
+    // Designer controls needed for the reference number (in the payment panel):
+    //   lblReference (Label), txtReference (TextBox)
     public partial class POS : Form
     {
         private readonly ProductController _productController = new();
@@ -31,6 +33,7 @@ namespace SAIMS.UI
             txtTotal.ReadOnly = true;
             txtPayTotal.ReadOnly = true;
             txtPayChange.ReadOnly = true;
+            txtReference.ReadOnly = true;     // filled by the system
 
             // unit: Piece / Box (needs a ComboBox named cboUnit in the designer)
             cboUnit.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -217,12 +220,18 @@ namespace SAIMS.UI
             decimal.TryParse(text.Trim(), out var v) ? v : 0;
 
         // =============== PAYMENT PANEL ===============
-        // Cash: the cashier types the amount received.
-        // GCash / Card: the exact total is paid, so the amount is filled in and locked.
+        // Cash: the cashier types the amount received. No reference number.
+        // GCash / Card: the exact total is paid, and the system fills in a reference number.
+        // (It is NOT the real GCash / card reference, because the system is not connected to them.
+        //  A real store would type the number from the customer's receipt or terminal slip.)
         private void ApplyPayMethod()
         {
             bool cash = PaymentTypes.IsCash(SelectedPayMethod);
             txtPayAmount.Enabled = cash;
+
+            lblReference.Visible = !cash;
+            txtReference.Visible = !cash;
+            txtReference.Text = cash ? "" : GenerateReference();
 
             if (cash)
             {
@@ -234,6 +243,19 @@ namespace SAIMS.UI
                 txtPayAmount.Text = _total.ToString("0.00");
             }
             RecalcChange();
+        }
+
+        // Example: GC261201034512487 (GCash) or CD261201034512487 (Card)
+        private string GenerateReference()
+        {
+            string prefix = SelectedPayMethod.Equals("GCash", StringComparison.OrdinalIgnoreCase) ? "GC" : "CD";
+            string reference;
+            do
+            {
+                reference = $"{prefix}{DateTime.Now:yyMMddHHmmss}{Random.Shared.Next(100, 1000)}";
+            }
+            while (SaleReferenceStore.Exists(SelectedPayMethod, reference));
+            return reference;
         }
 
         private void btnCheckout_Click(object? sender, EventArgs e)
@@ -268,11 +290,14 @@ namespace SAIMS.UI
 
         private void btnPayConfirm_Click(object? sender, EventArgs e)
         {
+            string? reference = PaymentTypes.IsCash(SelectedPayMethod) ? null : txtReference.Text;
+
             var sale = new SaleModel
             {
                 CashierID = (int)(UserSession.Current?.Id ?? 0),
                 DiscountType = SelectedDiscountType,   // the controller works out the discount and VAT
                 PaymentMethod = SelectedPayMethod,
+                ReferenceNo = reference,
                 AmountPaid = ParseMoney(txtPayAmount.Text),
                 Items = _cart.ToList()
             };
@@ -306,6 +331,7 @@ namespace SAIMS.UI
             _cart.Clear();
             cboDiscount.SelectedIndex = 0;
             numQty.Value = 1;
+            txtReference.Clear();
             RecalcTotals();
         }
 

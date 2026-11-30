@@ -84,6 +84,7 @@ namespace SAIMS.UI
                 return;
             }
 
+            // Opens the receipt in the popup form (ReceiptViewer)
             ReceiptPrinter.ShowPreview(this, sale, row.SaleID, row.SaleDate, row.CashierName);
         }
 

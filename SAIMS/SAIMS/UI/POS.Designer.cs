@@ -55,6 +55,8 @@
             btnCheckout = new Button();
             pnlPayment = new Panel();
             panel4 = new Panel();
+            txtReference = new TextBox();
+            lblReference = new Label();
             label11 = new Label();
             cboPayMethod = new ComboBox();
             btnPayCancel = new Button();
@@ -337,21 +339,23 @@
             btnCheckout.Name = "btnCheckout";
             btnCheckout.Size = new Size(165, 30);
             btnCheckout.TabIndex = 26;
-            btnCheckout.Text = "Checkout";
+            btnCheckout.Text = "Place Order";
             btnCheckout.UseVisualStyleBackColor = false;
             // 
             // pnlPayment
             // 
             pnlPayment.BackColor = Color.OrangeRed;
             pnlPayment.Controls.Add(panel4);
-            pnlPayment.Location = new Point(660, 163);
+            pnlPayment.Location = new Point(660, 154);
             pnlPayment.Name = "pnlPayment";
-            pnlPayment.Size = new Size(376, 438);
+            pnlPayment.Size = new Size(376, 447);
             pnlPayment.TabIndex = 27;
             // 
             // panel4
             // 
             panel4.BackColor = Color.White;
+            panel4.Controls.Add(txtReference);
+            panel4.Controls.Add(lblReference);
             panel4.Controls.Add(label11);
             panel4.Controls.Add(cboPayMethod);
             panel4.Controls.Add(btnPayCancel);
@@ -365,26 +369,44 @@
             panel4.Controls.Add(label7);
             panel4.Location = new Point(14, 13);
             panel4.Name = "panel4";
-            panel4.Size = new Size(347, 411);
+            panel4.Size = new Size(347, 419);
             panel4.TabIndex = 0;
+            // 
+            // txtReference
+            // 
+            txtReference.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtReference.Location = new Point(144, 195);
+            txtReference.Name = "txtReference";
+            txtReference.Size = new Size(184, 23);
+            txtReference.TabIndex = 12;
+            // 
+            // lblReference
+            // 
+            lblReference.AutoSize = true;
+            lblReference.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblReference.Location = new Point(15, 195);
+            lblReference.Name = "lblReference";
+            lblReference.Size = new Size(118, 21);
+            lblReference.TabIndex = 11;
+            lblReference.Text = "Reference no.:";
             // 
             // label11
             // 
             label11.AutoSize = true;
             label11.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label11.Location = new Point(25, 163);
+            label11.Location = new Point(15, 163);
             label11.Name = "label11";
-            label11.Size = new Size(152, 21);
+            label11.Size = new Size(146, 21);
             label11.TabIndex = 10;
-            label11.Text = "Mode Of Payment:";
+            label11.Text = "Payment Method:";
             // 
             // cboPayMethod
             // 
             cboPayMethod.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             cboPayMethod.FormattingEnabled = true;
-            cboPayMethod.Location = new Point(183, 160);
+            cboPayMethod.Location = new Point(164, 160);
             cboPayMethod.Name = "cboPayMethod";
-            cboPayMethod.Size = new Size(120, 29);
+            cboPayMethod.Size = new Size(164, 29);
             cboPayMethod.TabIndex = 9;
             // 
             // btnPayCancel
@@ -414,32 +436,32 @@
             // txtPayChange
             // 
             txtPayChange.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPayChange.Location = new Point(103, 259);
+            txtPayChange.Location = new Point(93, 260);
             txtPayChange.Name = "txtPayChange";
-            txtPayChange.Size = new Size(200, 29);
+            txtPayChange.Size = new Size(235, 29);
             txtPayChange.TabIndex = 6;
             // 
             // txtPayAmount
             // 
             txtPayAmount.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPayAmount.Location = new Point(145, 209);
+            txtPayAmount.Location = new Point(135, 225);
             txtPayAmount.Name = "txtPayAmount";
-            txtPayAmount.Size = new Size(158, 29);
+            txtPayAmount.Size = new Size(193, 29);
             txtPayAmount.TabIndex = 5;
             // 
             // txtPayTotal
             // 
             txtPayTotal.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPayTotal.Location = new Point(92, 121);
+            txtPayTotal.Location = new Point(73, 121);
             txtPayTotal.Name = "txtPayTotal";
-            txtPayTotal.Size = new Size(211, 29);
+            txtPayTotal.Size = new Size(255, 29);
             txtPayTotal.TabIndex = 4;
             // 
             // label10
             // 
             label10.AutoSize = true;
             label10.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label10.Location = new Point(25, 262);
+            label10.Location = new Point(15, 263);
             label10.Name = "label10";
             label10.Size = new Size(72, 21);
             label10.TabIndex = 3;
@@ -449,7 +471,7 @@
             // 
             label9.AutoSize = true;
             label9.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label9.Location = new Point(25, 212);
+            label9.Location = new Point(15, 228);
             label9.Name = "label9";
             label9.Size = new Size(114, 21);
             label9.TabIndex = 2;
@@ -459,7 +481,7 @@
             // 
             label8.AutoSize = true;
             label8.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label8.Location = new Point(25, 121);
+            label8.Location = new Point(15, 124);
             label8.Name = "label8";
             label8.Size = new Size(52, 21);
             label8.TabIndex = 1;
@@ -605,5 +627,7 @@
         private ComboBox cboPayMethod;
         private TextBox txtDiscount;
         private ComboBox cboUnit;
+        private TextBox txtReference;
+        private Label lblReference;
     }
 }

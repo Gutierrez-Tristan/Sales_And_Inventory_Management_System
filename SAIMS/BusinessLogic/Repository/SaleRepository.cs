@@ -33,6 +33,7 @@ namespace SAIMS.BusinessLogic.Repository
         }
 
         // Saves the sale + items and deducts store stock (in PIECES). All or nothing.
+        // The reference number (GCash / Card; null for cash) is saved together with the sale.
         public int Add(SaleModel sale)
         {
             using var conn = new SqlConnection(ConnStr);
@@ -41,9 +42,9 @@ namespace SAIMS.BusinessLogic.Repository
 
             int saleId;
             using (var cmd = new SqlCommand(
-                @"INSERT INTO tblSale (CashierID, Subtotal, Discount, DiscountType, VatRate, VatAmount, Total, PaymentMethod, AmountPaid, ChangeAmount)
+                @"INSERT INTO tblSale (CashierID, Subtotal, Discount, DiscountType, VatRate, VatAmount, Total, PaymentMethod, ReferenceNo, AmountPaid, ChangeAmount)
                   OUTPUT INSERTED.SaleID
-                  VALUES (@cashier, @sub, @disc, @dtype, @vatRate, @vat, @total, @method, @paid, @change)", conn, tx))
+                  VALUES (@cashier, @sub, @disc, @dtype, @vatRate, @vat, @total, @method, @ref, @paid, @change)", conn, tx))
             {
                 cmd.Parameters.AddWithValue("@cashier", sale.CashierID);
                 cmd.Parameters.AddWithValue("@sub", sale.Subtotal);
@@ -53,6 +54,7 @@ namespace SAIMS.BusinessLogic.Repository
                 cmd.Parameters.AddWithValue("@vat", sale.VatAmount);
                 cmd.Parameters.AddWithValue("@total", sale.Total);
                 cmd.Parameters.AddWithValue("@method", sale.PaymentMethod);
+                cmd.Parameters.AddWithValue("@ref", (object?)sale.ReferenceNo ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@paid", sale.AmountPaid);
                 cmd.Parameters.AddWithValue("@change", sale.ChangeAmount);
                 saleId = (int)cmd.ExecuteScalar();
