@@ -8,6 +8,9 @@ namespace SAIMS.BusinessLogic
     {
         private const decimal MaxMoney = 99999999.99m;   // fits DECIMAL(10,2)
 
+        // How many days back a restock can be dated (the Restock screen uses this too)
+        public const int MaxBackdateDays = 30;
+
         private readonly ProductRepository _repo = new();
 
         public List<ProductModel> GetAll(string? search = null) => _repo.GetAll(search);
@@ -89,6 +92,8 @@ namespace SAIMS.BusinessLogic
             if (costPerUnit <= 0) return "Enter the cost per unit.";
             if (costPerUnit > MaxMoney) return "Cost per unit is too large.";
             if (date.Date > DateTime.Today) return "The date received cannot be in the future.";
+            if (date.Date < DateTime.Today.AddDays(-MaxBackdateDays))
+                return $"The date received cannot be more than {MaxBackdateDays} days ago.";
 
             try { _repo.Restock(productId, qty, costPerUnit, date); return null; }
             catch (InvalidOperationException ex) { return ex.Message; }
