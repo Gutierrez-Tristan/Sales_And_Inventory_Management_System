@@ -14,7 +14,6 @@ namespace SAIMS.UI
         private ProductModel? _restocking;         // product being restocked
         private bool _loading = false;             // stops filters from reloading while we fill them
         private bool _calc = false;                // stops cost / markup / price from calling each other forever
-
         public frmProductManagement()
         {
             InitializeComponent();
@@ -82,6 +81,14 @@ namespace SAIMS.UI
             txtRsQty.TextChanged += (s, e) => UpdateAfterStock();
             txtRsQty.KeyPress += DigitsOnly;
             txtRsCost.KeyPress += MoneyOnly;
+        }
+
+        // Used by the dashboard's RESTOCK button: opens this screen already showing
+        // only the products that need restocking (the "Low Stock Only" box is ticked).
+        // ": this()" runs the normal constructor above first, so everything is set up.
+        public frmProductManagement(bool lowStockOnly) : this()
+        {
+            chkLowStockOnly.Checked = lowStockOnly;     // its CheckedChanged handler reloads the grid
         }
 
         // =============== PANEL POSITION ===============

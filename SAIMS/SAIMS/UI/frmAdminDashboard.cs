@@ -74,9 +74,10 @@ namespace SAIMS.UI
         }
 
         // =============== BUTTONS ===============
+        // RESTOCK: opens Product Inventory already filtered to the low-stock products
         private void btnRestock_Click(object? sender, EventArgs e)
         {
-            frmProductManagement productManagement = new frmProductManagement();
+            frmProductManagement productManagement = new frmProductManagement(true);
             productManagement.Show();
             this.Hide();
         }
