@@ -399,6 +399,10 @@ namespace SAIMS.UI
             txtRsReorder.Text = p.ReorderLevel.ToString();
             txtRsQty.Clear();
             txtRsCost.Text = p.CostPrice.ToString("0.00");
+            // Date received: today at the latest, and no more than MaxBackdateDays back
+            dtpRsDate.MinDate = DateTimePicker.MinimumDateTime;    // reset first so the new limits never clash
+            dtpRsDate.MaxDate = DateTime.Today;
+            dtpRsDate.MinDate = DateTime.Today.AddDays(-ProductController.MaxBackdateDays);
             dtpRsDate.Value = DateTime.Today;
             UpdateAfterStock();
 
